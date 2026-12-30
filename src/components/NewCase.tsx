@@ -179,8 +179,8 @@ export function NewCase({ onClose }: { onClose: () => void }) {
 
         <div className="form-grid">
           {form.type === 'joiner' ? (
-            <label className="field">
-              <span>Full name</span>
+            <div className="field">
+              <label htmlFor={`${uid}-name`}>Full name</label>
               <input
                 id={`${uid}-name`}
                 value={form.name}
@@ -189,10 +189,10 @@ export function NewCase({ onClose }: { onClose: () => void }) {
                 {...err('name')}
               />
               <FieldError id={`${uid}-name-err`} msg={errors.name} />
-            </label>
+            </div>
           ) : (
-            <label className="field">
-              <span>Person</span>
+            <div className="field">
+              <label htmlFor={`${uid}-personId`}>Person</label>
               <select
                 id={`${uid}-personId`}
                 value={form.personId}
@@ -210,12 +210,12 @@ export function NewCase({ onClose }: { onClose: () => void }) {
                 ))}
               </select>
               <FieldError id={`${uid}-personId-err`} msg={errors.personId} />
-            </label>
+            </div>
           )}
 
           {form.type !== 'leaver' && (
-            <label className="field">
-              <span>{form.type === 'mover' ? 'New role' : 'Role'}</span>
+            <div className="field">
+              <label htmlFor={`${uid}-roleId`}>{form.type === 'mover' ? 'New role' : 'Role'}</label>
               <select
                 id={`${uid}-roleId`}
                 value={form.roleId}
@@ -230,12 +230,12 @@ export function NewCase({ onClose }: { onClose: () => void }) {
                 ))}
               </select>
               <FieldError id={`${uid}-roleId-err`} msg={errors.roleId} />
-            </label>
+            </div>
           )}
 
           {form.type !== 'leaver' && (
-            <label className="field">
-              <span>{form.type === 'mover' ? 'New site' : 'Site'}</span>
+            <div className="field">
+              <label htmlFor={`${uid}-site`}>{form.type === 'mover' ? 'New site' : 'Site'}</label>
               <select
                 id={`${uid}-site`}
                 value={form.site}
@@ -250,17 +250,17 @@ export function NewCase({ onClose }: { onClose: () => void }) {
                 ))}
               </select>
               <FieldError id={`${uid}-site-err`} msg={errors.site} />
-            </label>
+            </div>
           )}
 
-          <label className="field">
-            <span>
+          <div className="field">
+            <label htmlFor={`${uid}-effectiveDate`}>
               {form.type === 'joiner'
                 ? 'Start date'
                 : form.type === 'mover'
                   ? 'Effective date'
                   : 'Last working day'}
-            </span>
+            </label>
             <input
               id={`${uid}-effectiveDate`}
               type="date"
@@ -270,7 +270,7 @@ export function NewCase({ onClose }: { onClose: () => void }) {
               {...err('effectiveDate')}
             />
             <FieldError id={`${uid}-effectiveDate-err`} msg={errors.effectiveDate} />
-          </label>
+          </div>
 
           {form.type === 'leaver' && (
             <fieldset className="field radio-row">
