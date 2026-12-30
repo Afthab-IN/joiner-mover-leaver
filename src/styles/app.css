@@ -1081,6 +1081,7 @@ main {
 }
 
 .table-wrap {
+  position: relative;
   overflow-x: auto;
 }
 .board {
@@ -1366,6 +1367,7 @@ main {
   min-width: 0;
 }
 .map-scroll {
+  position: relative;
   overflow-x: auto;
   padding: 8px 0;
 }
@@ -2251,6 +2253,19 @@ main {
   }
   .field-search {
     max-width: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .topbar-inner {
+    gap: 10px;
+  }
+  .brand {
+    gap: 8px;
+  }
+  .btn-new {
+    padding: 6px 10px;
+    font-size: 0.82rem;
   }
 }
 

@@ -1,5 +1,5 @@
 import { DownloadSimple, Printer, ShieldCheck, ShieldWarning } from '@phosphor-icons/react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { eventsFor, verifyChain } from '../domain/audit';
 import {
@@ -460,6 +460,17 @@ export default function CaseDetail() {
   const c = store.caseById.get(id);
   const view = useMemo(() => (c ? viewCase(c, store.clock) : null), [c, store.clock]);
   const chain = useMemo(() => verifyChain(store.audit), [store.audit]);
+  const mapRef = useRef<HTMLDivElement>(null);
+  const caseId = c?.id;
+  // On narrow screens the map scrolls sideways: bring the selected station into view on open.
+  useEffect(() => {
+    const box = mapRef.current;
+    const station = box?.querySelector('.st-selected');
+    if (!box || !station || box.scrollWidth <= box.clientWidth) return;
+    const b = box.getBoundingClientRect();
+    const r = station.getBoundingClientRect();
+    box.scrollLeft += r.left + r.width / 2 - (b.left + b.width / 2);
+  }, [caseId]);
 
   if (!c || !view) {
     return (
@@ -569,7 +580,7 @@ export default function CaseDetail() {
 
       <div className="case-grid">
         <section className="map-wrap" aria-label="Line map">
-          <div className="map-scroll">
+          <div className="map-scroll" ref={mapRef}>
             <MetroMap type={c.type} view={view} selected={selected?.def.id ?? null} onSelect={select} />
           </div>
           <ul className="map-key" aria-label="Map key">
