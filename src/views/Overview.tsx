@@ -12,7 +12,7 @@ import type { CaseType } from '../domain/types';
 import { LINE_LABEL, WORKFLOWS } from '../domain/workflows';
 import { money } from '../lib/format';
 import { useStore } from '../state/store';
-import { LineMark, OwnerChip, Roundel, Stat } from '../components/ui';
+import { LineMark, OwnerChip, LinePlate, Stat } from '../components/ui';
 
 const TYPES: CaseType[] = ['joiner', 'mover', 'leaver'];
 const INTRO_KEY = 'jml.intro.hidden';
@@ -164,7 +164,7 @@ export default function Overview() {
           return (
             <div key={t} className={`strip line-${t}`}>
               <div className="strip-head">
-                <Roundel type={t} size="sm" />
+                <LinePlate type={t} size="sm" />
                 <span className="strip-count">{typeViews.length} open</span>
               </div>
               <ol className="strip-line">

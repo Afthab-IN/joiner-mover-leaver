@@ -25,7 +25,7 @@ import { downloadText } from '../lib/download';
 import { fmtDateTime, fmtDay } from '../lib/format';
 import { useStore } from '../state/store';
 import { MetroMap } from '../components/MetroMap';
-import { Empty, OwnerChip, Roundel, SlaChip } from '../components/ui';
+import { Empty, OwnerChip, LinePlate, SlaChip } from '../components/ui';
 
 const STATUS_LABEL: Record<StepView['status'], string> = {
   done: 'Done',
@@ -505,7 +505,7 @@ export default function CaseDetail() {
   return (
     <div className={`page case-page line-${c.type}`}>
       <header className="case-head">
-        <Roundel type={c.type} size="lg" />
+        <LinePlate type={c.type} size="lg" />
         <div className="case-title">
           <p className="case-id">
             {c.id} · {LINE_LABEL[c.type]} line {c.closedAt ? '(closed)' : ''}

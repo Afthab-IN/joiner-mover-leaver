@@ -43,10 +43,12 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
         <div className="topbar-inner">
           <NavLink to="/" className="brand" aria-label="Joiner Mover Leaver, network overview">
-            <span className="brand-mark" aria-hidden="true">
-              <span className="brand-ring" />
-              <span className="brand-bar" />
-            </span>
+            <svg className="brand-mark" viewBox="0 0 44 44" aria-hidden="true">
+              <path d="M4 10 H18 L30 22 H40" className="brand-line brand-joiner" />
+              <path d="M4 22 H40" className="brand-line brand-mover" />
+              <path d="M4 34 H18 L30 22" className="brand-line brand-leaver" />
+              <circle cx="30" cy="22" r="5.5" className="brand-hub" />
+            </svg>
             <span className="brand-text">
               <strong>Joiner Mover Leaver</strong>
               <span>Cedarline Health identity lifecycle</span>

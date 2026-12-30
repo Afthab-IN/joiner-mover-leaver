@@ -4,12 +4,12 @@ import type { CaseType, Owner } from '../domain/types';
 import { LINE_LABEL } from '../domain/workflows';
 import { slaText } from '../lib/format';
 
-/** Transit roundel for a line: coloured ring with a name bar. */
-export function Roundel({ type, size = 'md' }: { type: CaseType; size?: 'sm' | 'md' | 'lg' }) {
+/** Line plate: the line's colour as a station dot plus its name, like a platform sign. */
+export function LinePlate({ type, size = 'md' }: { type: CaseType; size?: 'sm' | 'md' | 'lg' }) {
   return (
-    <span className={`roundel roundel-${size} line-${type}`} aria-hidden="true">
-      <span className="roundel-ring" />
-      <span className="roundel-bar">{LINE_LABEL[type]}</span>
+    <span className={`lineplate lineplate-${size} line-${type}`} aria-hidden="true">
+      <span className="lineplate-dot" />
+      <span className="lineplate-name">{LINE_LABEL[type]}</span>
     </span>
   );
 }
