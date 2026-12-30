@@ -151,14 +151,22 @@ export function MetroMap({
                   </text>
                 </g>
               )}
-              <text className="st-label" textAnchor="middle" y={below ? 32 + gap : -40 - gap - (lines.length - 1) * 15}>
+              <text
+                className="st-label"
+                textAnchor="middle"
+                y={below ? 32 + gap : -40 - gap - (lines.length - 1) * 15}
+              >
                 {lines.map((l, i) => (
                   <tspan key={i} x="0" dy={i === 0 ? 0 : 15}>
                     {l}
                   </tspan>
                 ))}
               </text>
-              <text className="st-meta" textAnchor="middle" y={below ? 32 + gap + lines.length * 15 + 2 : -24 - gap}>
+              <text
+                className="st-meta"
+                textAnchor="middle"
+                y={below ? 32 + gap + lines.length * 15 + 2 : -24 - gap}
+              >
                 {s.def.owner}
                 {s.status !== 'done' && s.status !== 'skipped' ? ` · ${shortSla(s)}` : ''}
               </text>

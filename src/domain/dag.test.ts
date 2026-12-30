@@ -169,7 +169,10 @@ describe('layoutMetro routing on the shipped lines', () => {
         const through = layout.nodes.filter(
           (x) => x.id !== a.id && x.id !== b.id && x.lane === e.runLane && x.col > a.col && x.col < b.col,
         );
-        expect(through.map((x) => x.id), `${e.from} > ${e.to}`).toEqual([]);
+        expect(
+          through.map((x) => x.id),
+          `${e.from} > ${e.to}`,
+        ).toEqual([]);
       }
     });
 

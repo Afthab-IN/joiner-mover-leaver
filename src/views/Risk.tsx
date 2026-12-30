@@ -275,7 +275,9 @@ export default function Risk() {
                     {r.leakSeats ? (
                       <>
                         <span className="cell-main bad-text">{r.leakSeats}</span>
-                        <span className="cell-sub">{r.leakCost > 0 ? money2(r.leakCost) : 'under a day'}</span>
+                        <span className="cell-sub">
+                          {r.leakCost > 0 ? money2(r.leakCost) : 'under a day'}
+                        </span>
                       </>
                     ) : (
                       '0'
