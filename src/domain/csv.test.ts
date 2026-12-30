@@ -14,6 +14,11 @@ describe('csv', () => {
     expect(escapeCell(-5)).toBe('-5');
   });
   it('writes CRLF rows and empty cells for null', () => {
-    expect(toCsv([['a', null, 3], ['b', undefined, true]])).toBe('a,,3\r\nb,,true\r\n');
+    expect(
+      toCsv([
+        ['a', null, 3],
+        ['b', undefined, true],
+      ]),
+    ).toBe('a,,3\r\nb,,true\r\n');
   });
 });

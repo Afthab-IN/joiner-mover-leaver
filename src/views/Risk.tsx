@@ -11,7 +11,13 @@ import { fmtDateTime, fmtDayYear, money, money2 } from '../lib/format';
 import { useStore } from '../state/store';
 import { Empty, LineMark, Stat } from '../components/ui';
 
-function ExposureTable({ list, kind }: { list: (Exposure & { overdue?: boolean })[]; kind: 'leaver' | 'mover' }) {
+function ExposureTable({
+  list,
+  kind,
+}: {
+  list: (Exposure & { overdue?: boolean })[];
+  kind: 'leaver' | 'mover';
+}) {
   const store = useStore();
   return (
     <div className="table-wrap">
@@ -49,7 +55,9 @@ function ExposureTable({ list, kind }: { list: (Exposure & { overdue?: boolean }
                   </span>
                 </td>
                 <td>
-                  <span className={`sev sev-${late ? e.severity : 'upcoming'}`}>{late ? e.severity : 'within SLA'}</span>
+                  <span className={`sev sev-${late ? e.severity : 'upcoming'}`}>
+                    {late ? e.severity : 'within SLA'}
+                  </span>
                 </td>
                 <td className="num">
                   <span className="cell-main">{fmtDateTime(e.dueAt)}</span>
@@ -84,7 +92,10 @@ export default function Risk() {
   const { cases, people, clock } = store;
   const leavers = useMemo(() => leaverExposure(cases, clock, CATALOG), [cases, clock]);
   const creep = useMemo(() => privilegeCreep(cases, clock, CATALOG), [cases, clock]);
-  const report = useMemo(() => reclaimReport(LICENCES, people, cases, CATALOG, clock), [people, cases, clock]);
+  const report = useMemo(
+    () => reclaimReport(LICENCES, people, cases, CATALOG, clock),
+    [people, cases, clock],
+  );
   const overdueCreep = creep.filter((c) => c.overdue);
   const stamp = clock.slice(0, 10);
 
@@ -101,7 +112,11 @@ export default function Risk() {
       </header>
 
       <section className="stats stats-wide" aria-label="Risk summary">
-        <Stat label="Leavers with access open past SLA" value={leavers.length} tone={leavers.length ? 'bad' : 'good'} />
+        <Stat
+          label="Leavers with access open past SLA"
+          value={leavers.length}
+          tone={leavers.length ? 'bad' : 'good'}
+        />
         <Stat
           label="Movers past the removal deadline"
           value={overdueCreep.length}
@@ -129,7 +144,10 @@ export default function Risk() {
             className="btn btn-sm"
             disabled={leavers.length === 0}
             onClick={() =>
-              downloadText(`leaver-exposure-${stamp}.csv`, exposureCsv('leaver', leavers, store.personById, CATALOG))
+              downloadText(
+                `leaver-exposure-${stamp}.csv`,
+                exposureCsv('leaver', leavers, store.personById, CATALOG),
+              )
             }
           >
             <DownloadSimple size={15} weight="bold" aria-hidden="true" />
@@ -137,8 +155,8 @@ export default function Risk() {
           </button>
         </div>
         <p className="hint">
-          Critical: sign-in still enabled after the access-cut deadline. High: sign-in is off but restricted apps
-          (EHR, claims, HR admin) are still assigned. Restricted items are listed first.
+          Critical: sign-in still enabled after the access-cut deadline. High: sign-in is off but restricted
+          apps (EHR, claims, HR admin) are still assigned. Restricted items are listed first.
         </p>
         {leavers.length === 0 ? (
           <Empty title="No leaver has access open past SLA" />
@@ -154,17 +172,26 @@ export default function Risk() {
             type="button"
             className="btn btn-sm"
             disabled={creep.length === 0}
-            onClick={() => downloadText(`privilege-creep-${stamp}.csv`, exposureCsv('mover', creep, store.personById, CATALOG))}
+            onClick={() =>
+              downloadText(
+                `privilege-creep-${stamp}.csv`,
+                exposureCsv('mover', creep, store.personById, CATALOG),
+              )
+            }
           >
             <DownloadSimple size={15} weight="bold" aria-hidden="true" />
             CSV
           </button>
         </div>
         <p className="hint">
-          Old access must be removed within five business days of the move. Items granted by hand outside any role
-          template are removed too.
+          Old access must be removed within five business days of the move. Items granted by hand outside any
+          role template are removed too.
         </p>
-        {creep.length === 0 ? <Empty title="No mover holds old access" /> : <ExposureTable list={creep} kind="mover" />}
+        {creep.length === 0 ? (
+          <Empty title="No mover holds old access" />
+        ) : (
+          <ExposureTable list={creep} kind="mover" />
+        )}
       </section>
 
       <section className="section" aria-labelledby="licence-risk">
@@ -180,8 +207,8 @@ export default function Risk() {
           </button>
         </div>
         <p className="hint">
-          Freed seats go to pending joiners first, which avoids a purchase. Seats nobody is waiting for can be cut
-          at the next billing date: monthly plans next month, annual plans at renewal.
+          Freed seats go to pending joiners first, which avoids a purchase. Seats nobody is waiting for can be
+          cut at the next billing date: monthly plans next month, annual plans at renewal.
         </p>
         <div className="table-wrap">
           <table className="board licence-table">
@@ -226,7 +253,9 @@ export default function Risk() {
                   <td className="num">{r.available}</td>
                   <td className="num">
                     {r.demand}
-                    {r.purchaseNeeded > 0 && <span className="cell-sub bad-text">buy {r.purchaseNeeded}</span>}
+                    {r.purchaseNeeded > 0 && (
+                      <span className="cell-sub bad-text">buy {r.purchaseNeeded}</span>
+                    )}
                   </td>
                   <td className="num">{r.reclaimed}</td>
                   <td className="num">{money(r.avoidedAnnual)}</td>

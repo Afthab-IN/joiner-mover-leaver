@@ -157,3 +157,34 @@ describe('layoutMetro', () => {
     expect(lanes).toEqual({ a: 0, b: 0, e: 0, c: 1, d: -1 });
   });
 });
+
+describe('layoutMetro routing on the shipped lines', () => {
+  for (const wf of Object.values(WORKFLOWS)) {
+    it(`never runs ${wf.type} track straight through a station it does not serve`, () => {
+      const layout = layoutMetro(wf.steps);
+      const at = new Map(layout.nodes.map((x) => [x.id, x]));
+      for (const e of layout.edges) {
+        const a = at.get(e.from)!;
+        const b = at.get(e.to)!;
+        const through = layout.nodes.filter(
+          (x) => x.id !== a.id && x.id !== b.id && x.lane === e.runLane && x.col > a.col && x.col < b.col,
+        );
+        expect(through.map((x) => x.id), `${e.from} > ${e.to}`).toEqual([]);
+      }
+    });
+
+    it(`honours the ${wf.type} lane hints`, () => {
+      const layout = layoutMetro(wf.steps);
+      for (const s of wf.steps.filter((x) => x.lane !== undefined)) {
+        expect(layout.nodes.find((n) => n.id === s.id)?.lane, s.id).toBe(s.lane);
+      }
+    });
+  }
+
+  it('bends at the start when branching out and at the end when merging', () => {
+    const g = [n('a'), n('b', 'a'), n('c', 'a'), n('d', 'b', 'c')];
+    const edges = layoutMetro(g).edges;
+    expect(edges.find((e) => e.from === 'a' && e.to === 'c')).toMatchObject({ bend: 'start', runLane: 1 });
+    expect(edges.find((e) => e.from === 'c' && e.to === 'd')).toMatchObject({ bend: 'end', runLane: 1 });
+  });
+});

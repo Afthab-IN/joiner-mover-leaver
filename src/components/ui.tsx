@@ -52,7 +52,17 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
   );
 }
 
-export function Stat({ label, value, tone, sub }: { label: string; value: ReactNode; tone?: string; sub?: ReactNode }) {
+export function Stat({
+  label,
+  value,
+  tone,
+  sub,
+}: {
+  label: string;
+  value: ReactNode;
+  tone?: string;
+  sub?: ReactNode;
+}) {
   return (
     <div className={`stat ${tone ? `stat-${tone}` : ''}`}>
       <span className="stat-value">{value}</span>

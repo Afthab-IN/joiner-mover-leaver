@@ -111,7 +111,12 @@ export function resolveTemplate(
 }
 
 /** Ids only, for comparisons. */
-export function resolvedIds(roleId: string, site: SiteId, templates: readonly RoleTemplate[], catalog: Catalog) {
+export function resolvedIds(
+  roleId: string,
+  site: SiteId,
+  templates: readonly RoleTemplate[],
+  catalog: Catalog,
+) {
   return resolveTemplate(roleId, site, templates, catalog).entitlements.map((r) => r.entitlement.id);
 }
 

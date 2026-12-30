@@ -5,7 +5,7 @@ import type { CaseType } from '../domain/types';
 import { slaText } from '../lib/format';
 
 const COL = 172;
-const LANE = 92;
+const LANE = 104;
 const PAD_X = 76;
 const PAD_Y = 64;
 
@@ -62,7 +62,10 @@ export function MetroMap({
   const width = PAD_X * 2 + (layout.cols - 1) * COL;
   const height = PAD_Y * 2 + (maxLane - minLane) * LANE + 40;
   const pos = new Map(
-    layout.nodes.map((n) => [n.id, { x: PAD_X + n.col * COL, y: PAD_Y + 18 + (n.lane - minLane) * LANE, lane: n.lane }]),
+    layout.nodes.map((n) => [
+      n.id,
+      { x: PAD_X + n.col * COL, y: PAD_Y + 18 + (n.lane - minLane) * LANE, lane: n.lane },
+    ]),
   );
   const byId = new Map(steps.map((s) => [s.def.id, s]));
   const ordered = [...layout.nodes].sort((a, b) => a.col - b.col || Math.abs(a.lane) - Math.abs(b.lane));
@@ -94,15 +97,13 @@ export function MetroMap({
             const a = pos.get(e.from);
             const b = pos.get(e.to);
             if (!a || !b) return null;
-            const out = a.lane === 0 || Math.abs(a.lane) < Math.abs(b.lane);
-            const d = edgePath(a.x, a.y, b.x, b.y, out);
+            const d = edgePath(a.x, a.y, b.x, b.y, e.bend === 'start');
             const done = finished(e.from) && finished(e.to);
-            const half = finished(e.from);
             return (
               <path
                 key={`${e.from}-${e.to}`}
                 d={d}
-                className={`track ${e.trunk ? 'track-trunk' : 'track-branch'} ${done ? 'track-done' : half ? 'track-half' : 'track-todo'}`}
+                className={`track ${e.trunk ? 'track-trunk' : 'track-branch'} ${done ? 'track-done' : 'track-todo'}`}
               />
             );
           })}
@@ -112,6 +113,7 @@ export function MetroMap({
           const p = pos.get(n.id);
           if (!s || !p) return null;
           const below = p.lane >= 0;
+          const gap = s.status === 'blocked' || selected === n.id ? 6 : 0;
           const lines = wrap(s.def.title);
           const late = s.sla.state === 'breached';
           const label = `${s.def.title}, ${STATUS_WORD[s.status]}, owner ${s.def.owner}, ${slaText(s.sla)}`;
@@ -142,25 +144,21 @@ export function MetroMap({
               {s.status === 'blocked' && <rect className="st-bar" x="-1.6" y="-6" width="3.2" height="8" />}
               {s.status === 'blocked' && <circle className="st-bar" cx="0" cy="5" r="1.7" />}
               {late && (
-                <g className="st-late-tag" transform={`translate(0 ${below ? -30 : 30})`}>
+                <g className="st-late-tag" transform={`translate(0 ${below ? -30 - gap : 30 + gap})`}>
                   <rect x="-22" y="-9" width="44" height="18" rx="9" />
                   <text y="4" textAnchor="middle">
                     LATE
                   </text>
                 </g>
               )}
-              <text className="st-label" textAnchor="middle" y={below ? 32 : -40 - (lines.length - 1) * 15}>
+              <text className="st-label" textAnchor="middle" y={below ? 32 + gap : -40 - gap - (lines.length - 1) * 15}>
                 {lines.map((l, i) => (
                   <tspan key={i} x="0" dy={i === 0 ? 0 : 15}>
                     {l}
                   </tspan>
                 ))}
               </text>
-              <text
-                className="st-meta"
-                textAnchor="middle"
-                y={below ? 32 + lines.length * 15 + 2 : -24}
-              >
+              <text className="st-meta" textAnchor="middle" y={below ? 32 + gap + lines.length * 15 + 2 : -24 - gap}>
                 {s.def.owner}
                 {s.status !== 'done' && s.status !== 'skipped' ? ` · ${shortSla(s)}` : ''}
               </text>

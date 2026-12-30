@@ -24,7 +24,8 @@ export function seal(log: readonly AuditEvent[], drafts: readonly AuditDraft[]):
   return out;
 }
 
-export type ChainCheck = { ok: true; count: number } | { ok: false; count: number; brokenAt: number; reason: string };
+export type ChainCheck =
+  { ok: true; count: number } | { ok: false; count: number; brokenAt: number; reason: string };
 
 /** Recomputes the chain. Reports the first event whose link or content does not match. */
 export function verifyChain(log: readonly AuditEvent[]): ChainCheck {
@@ -32,14 +33,29 @@ export function verifyChain(log: readonly AuditEvent[]): ChainCheck {
   let expectedSeq = 1;
   for (const e of log) {
     if (e.seq !== expectedSeq) {
-      return { ok: false, count: log.length, brokenAt: e.seq, reason: `Expected event #${expectedSeq}, found #${e.seq}` };
+      return {
+        ok: false,
+        count: log.length,
+        brokenAt: e.seq,
+        reason: `Expected event #${expectedSeq}, found #${e.seq}`,
+      };
     }
     if (e.prevHash !== prev) {
-      return { ok: false, count: log.length, brokenAt: e.seq, reason: 'Link to the previous event does not match' };
+      return {
+        ok: false,
+        count: log.length,
+        brokenAt: e.seq,
+        reason: 'Link to the previous event does not match',
+      };
     }
     const { hash: _h, ...rest } = e;
     if (sha256(canonical(rest)) !== e.hash) {
-      return { ok: false, count: log.length, brokenAt: e.seq, reason: 'Event content was changed after it was written' };
+      return {
+        ok: false,
+        count: log.length,
+        brokenAt: e.seq,
+        reason: 'Event content was changed after it was written',
+      };
     }
     prev = e.hash;
     expectedSeq++;
@@ -47,8 +63,12 @@ export function verifyChain(log: readonly AuditEvent[]): ChainCheck {
   return { ok: true, count: log.length };
 }
 
-export function eventsFor(log: readonly AuditEvent[], filter: { caseId?: string; personId?: string }): AuditEvent[] {
+export function eventsFor(
+  log: readonly AuditEvent[],
+  filter: { caseId?: string; personId?: string },
+): AuditEvent[] {
   return log.filter(
-    (e) => (!filter.caseId || e.caseId === filter.caseId) && (!filter.personId || e.personId === filter.personId),
+    (e) =>
+      (!filter.caseId || e.caseId === filter.caseId) && (!filter.personId || e.personId === filter.personId),
   );
 }

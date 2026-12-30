@@ -111,7 +111,9 @@ export function openCase(input: OpenCaseInput, ctx: Ctx): { case: Case; events: 
     effectiveDate: input.effectiveDate,
     ...(type === 'mover' ? { fromRoleId: person.roleId, toRoleId: input.toRoleId } : {}),
     ...(type === 'joiner' ? { toRoleId: input.toRoleId ?? person.roleId } : {}),
-    ...(type === 'leaver' ? { fromRoleId: person.roleId, termination: input.termination ?? 'voluntary' } : {}),
+    ...(type === 'leaver'
+      ? { fromRoleId: person.roleId, termination: input.termination ?? 'voluntary' }
+      : {}),
     steps,
     actions,
     baselineGrants: type === 'joiner' ? [] : [...person.grants],
@@ -274,7 +276,12 @@ export function toggleChecklist(c: Case, stepId: string, index: number, actor: s
     const checked = [...s.checked];
     value = !checked[index];
     checked[index] = value;
-    return { ...s, checked, status: s.status === 'todo' ? 'in-progress' : s.status, startedAt: s.startedAt ?? now };
+    return {
+      ...s,
+      checked,
+      status: s.status === 'todo' ? 'in-progress' : s.status,
+      startedAt: s.startedAt ?? now,
+    };
   });
   return {
     ok: true,
@@ -330,7 +337,9 @@ export function completeAction(c: Case, actionId: string, actor: string, now: st
   const label = entitlementLabel(entitlement(ctx.catalog, action.entitlementId));
   let next: Case = {
     ...c,
-    actions: c.actions.map((a) => (a.id === actionId ? { ...a, status: 'done', doneAt: now, doneBy: actor } : a)),
+    actions: c.actions.map((a) =>
+      a.id === actionId ? { ...a, status: 'done', doneAt: now, doneBy: actor } : a,
+    ),
   };
   next = withStep(next, action.stepId, (s) =>
     s.status === 'todo' ? { ...s, status: 'in-progress', startedAt: now } : s,
@@ -355,21 +364,29 @@ export function completeStep(c: Case, stepId: string, actor: string, now: string
   if (state?.blocker) return fail(`Blocked: ${state.blocker.reason}`);
   if (def.approvals) {
     const undecided = c.actions.filter((a) => a.status === 'awaiting-approval').length;
-    if (undecided) return fail(`${undecided} item${undecided === 1 ? '' : 's'} still need an approval decision.`);
+    if (undecided)
+      return fail(`${undecided} item${undecided === 1 ? '' : 's'} still need an approval decision.`);
   }
   const own = c.actions.filter((a) => a.stepId === stepId);
   const waiting = own.filter((a) => a.status === 'awaiting-approval').length;
   if (waiting) return fail(`${waiting} item${waiting === 1 ? ' is' : 's are'} waiting for approval.`);
   if (def.deviceMigration && c.migration) {
     const left = c.migration.stages.filter((s) => s.status !== 'done');
-    if (left.length) return fail(`Device migration has ${left.length} stage${left.length === 1 ? '' : 's'} left.`);
+    if (left.length)
+      return fail(`Device migration has ${left.length} stage${left.length === 1 ? '' : 's'} left.`);
   }
 
   const events: AuditDraft[] = [];
   const actions = c.actions.map((a) => {
     if (a.stepId !== stepId || a.status !== 'pending') return a;
     events.push(
-      ev(c, now, actor, a.op === 'grant' ? 'access.granted' : 'access.revoked', entitlementLabel(entitlement(ctx.catalog, a.entitlementId))),
+      ev(
+        c,
+        now,
+        actor,
+        a.op === 'grant' ? 'access.granted' : 'access.revoked',
+        entitlementLabel(entitlement(ctx.catalog, a.entitlementId)),
+      ),
     );
     return { ...a, status: 'done' as const, doneAt: now, doneBy: actor };
   });
@@ -396,8 +413,15 @@ export function raiseBlocker(c: Case, stepId: string, reason: string, actor: str
   if (err && !err.includes('waiting for')) return fail(err);
   const text = reason.trim();
   if (text.length < 4) return fail('Describe what is blocking this step.');
-  const next = withStep(c, stepId, (s) => ({ ...s, blocker: { reason: text, raisedAt: now, raisedBy: actor } }));
-  return { ok: true, case: next, events: [ev(c, now, actor, 'blocker.raised', `${stepDef(c, stepId).title}: ${text}`)] };
+  const next = withStep(c, stepId, (s) => ({
+    ...s,
+    blocker: { reason: text, raisedAt: now, raisedBy: actor },
+  }));
+  return {
+    ok: true,
+    case: next,
+    events: [ev(c, now, actor, 'blocker.raised', `${stepDef(c, stepId).title}: ${text}`)],
+  };
 }
 
 export function clearBlocker(c: Case, stepId: string, actor: string, now: string): Result {
@@ -436,19 +460,30 @@ export function advanceMigration(c: Case, stageId: MigrationStageId, actor: stri
   const events = [ev(c, now, actor, 'migration.stage', `${stageLabel(stageId)} done`)];
   const state = next.steps.find((s) => s.id === step.id);
   next = withStep(next, step.id, (s) => {
-    const base = { ...s, status: s.status === 'todo' ? ('in-progress' as const) : s.status, startedAt: s.startedAt ?? now };
+    const base = {
+      ...s,
+      status: s.status === 'todo' ? ('in-progress' as const) : s.status,
+      startedAt: s.startedAt ?? now,
+    };
     if (stage?.status === 'failed' && state?.blocker?.reason.startsWith(stageLabel(stageId))) {
       const { blocker: _b, ...rest } = base;
       return rest;
     }
     return base;
   });
-  if (stage?.status === 'failed' && state?.blocker) events.push(ev(c, now, actor, 'blocker.cleared', state.blocker.reason));
+  if (stage?.status === 'failed' && state?.blocker)
+    events.push(ev(c, now, actor, 'blocker.cleared', state.blocker.reason));
   return { ok: true, case: next, events };
 }
 
 /** Records a failed stage and blocks the migration step until it passes. */
-export function failMigration(c: Case, stageId: MigrationStageId, note: string, actor: string, now: string): Result {
+export function failMigration(
+  c: Case,
+  stageId: MigrationStageId,
+  note: string,
+  actor: string,
+  now: string,
+): Result {
   if (!c.migration) return fail('This case has no device migration.');
   const step = WORKFLOWS[c.type].steps.find((s) => s.deviceMigration);
   if (!step) return fail('No migration step.');

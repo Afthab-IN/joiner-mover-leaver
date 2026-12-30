@@ -23,7 +23,8 @@ const rank: Record<Sensitivity, number> = { restricted: 0, elevated: 1, standard
 function sortOpen(actions: CaseAction[], catalog: Catalog) {
   return [...actions].sort(
     (a, b) =>
-      rank[entitlement(catalog, a.entitlementId).sensitivity] - rank[entitlement(catalog, b.entitlementId).sensitivity],
+      rank[entitlement(catalog, a.entitlementId).sensitivity] -
+      rank[entitlement(catalog, b.entitlementId).sensitivity],
   );
 }
 
@@ -43,10 +44,17 @@ export function leaverExposure(cases: readonly Case[], now: string, catalog: Cat
     const revokeLate = revoke && revoke.status !== 'done' && revoke.sla.state === 'breached';
     if (!cutLate && !revokeLate) continue;
     const open = sortOpen(
-      c.actions.filter((a) => a.op === 'revoke' && a.status !== 'done' && entitlement(catalog, a.entitlementId).kind !== 'hardware'),
+      c.actions.filter(
+        (a) =>
+          a.op === 'revoke' &&
+          a.status !== 'done' &&
+          entitlement(catalog, a.entitlementId).kind !== 'hardware',
+      ),
       catalog,
     );
-    const restricted = open.filter((a) => entitlement(catalog, a.entitlementId).sensitivity === 'restricted').length;
+    const restricted = open.filter(
+      (a) => entitlement(catalog, a.entitlementId).sensitivity === 'restricted',
+    ).length;
     const due = cutLate ? stepDue(c, stepDef(c, 'access-cut')) : stepDue(c, stepDef(c, 'revoke-apps'));
     out.push({
       case: c,
@@ -66,7 +74,11 @@ export function leaverExposure(cases: readonly Case[], now: string, catalog: Cat
  * (high when any of it is restricted). Before the SLA it is listed as "within SLA" so the team
  * can see what is coming.
  */
-export function privilegeCreep(cases: readonly Case[], now: string, catalog: Catalog): (Exposure & { overdue: boolean })[] {
+export function privilegeCreep(
+  cases: readonly Case[],
+  now: string,
+  catalog: Catalog,
+): (Exposure & { overdue: boolean })[] {
   const out: (Exposure & { overdue: boolean })[] = [];
   for (const c of cases) {
     if (c.type !== 'mover' || c.closedAt) continue;
@@ -79,7 +91,9 @@ export function privilegeCreep(cases: readonly Case[], now: string, catalog: Cat
     const remove = view.steps.find((s) => s.def.id === 'remove');
     const due = stepDue(c, stepDef(c, 'remove'));
     const overdue = remove?.sla.state === 'breached';
-    const restricted = open.filter((a) => entitlement(catalog, a.entitlementId).sensitivity === 'restricted').length;
+    const restricted = open.filter(
+      (a) => entitlement(catalog, a.entitlementId).sensitivity === 'restricted',
+    ).length;
     out.push({
       case: c,
       breachedSteps: view.breached,
@@ -132,10 +146,20 @@ export function lineHealth(cases: readonly Case[], type: Case['type'], now: stri
     };
   }
   if (dueSoon > 0 || blocked > 0) {
-    const parts = [dueSoon ? `${plural(dueSoon, 'step')} due within 4 hours` : '', blocked ? `${plural(blocked, 'blocker')}` : '']
+    const parts = [
+      dueSoon ? `${plural(dueSoon, 'step')} due within 4 hours` : '',
+      blocked ? `${plural(blocked, 'blocker')}` : '',
+    ]
       .filter(Boolean)
       .join(', ');
-    return { open: open.length, breached, dueSoon, blocked, status: 'minor', message: `Minor delays: ${parts}` };
+    return {
+      open: open.length,
+      breached,
+      dueSoon,
+      blocked,
+      status: 'minor',
+      message: `Minor delays: ${parts}`,
+    };
   }
   return {
     open: open.length,

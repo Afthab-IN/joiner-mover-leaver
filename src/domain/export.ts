@@ -7,7 +7,13 @@ import type { Exposure } from './risk';
 import type { AuditEvent, Case, Person } from './types';
 
 /** Everything an auditor needs about one case, as plain JSON. */
-export function caseExport(c: Case, person: Person | undefined, log: readonly AuditEvent[], now: string, catalog: Catalog) {
+export function caseExport(
+  c: Case,
+  person: Person | undefined,
+  log: readonly AuditEvent[],
+  now: string,
+  catalog: Catalog,
+) {
   const view = viewCase(c, now);
   const events = eventsFor(log, { caseId: c.id });
   const chain = verifyChain(log);
@@ -50,7 +56,14 @@ export function caseExport(c: Case, person: Person | undefined, log: readonly Au
     deviceMigration: c.migration ?? null,
     audit: {
       chainVerified: chain.ok,
-      events: events.map((e) => ({ seq: e.seq, at: e.at, actor: e.actor, action: e.action, detail: e.detail, hash: e.hash })),
+      events: events.map((e) => ({
+        seq: e.seq,
+        at: e.at,
+        actor: e.actor,
+        action: e.action,
+        detail: e.detail,
+        hash: e.hash,
+      })),
     },
   };
 }
@@ -58,7 +71,17 @@ export function caseExport(c: Case, person: Person | undefined, log: readonly Au
 export function auditCsv(events: readonly AuditEvent[]): string {
   return toCsv([
     ['seq', 'time_utc', 'actor', 'case', 'person', 'action', 'detail', 'prev_hash', 'hash'],
-    ...events.map((e) => [e.seq, e.at, e.actor, e.caseId, e.personId, e.action, e.detail, e.prevHash, e.hash]),
+    ...events.map((e) => [
+      e.seq,
+      e.at,
+      e.actor,
+      e.caseId,
+      e.personId,
+      e.action,
+      e.detail,
+      e.prevHash,
+      e.hash,
+    ]),
   ]);
 }
 
@@ -69,7 +92,17 @@ export function exposureCsv(
   catalog: Catalog,
 ): string {
   return toCsv([
-    ['risk', 'case', 'person', 'severity', 'due_utc', 'hours_overdue', 'open_items', 'restricted_items', 'items'],
+    [
+      'risk',
+      'case',
+      'person',
+      'severity',
+      'due_utc',
+      'hours_overdue',
+      'open_items',
+      'restricted_items',
+      'items',
+    ],
     ...list.map((e) => [
       kind === 'leaver' ? 'Leaver access open past SLA' : 'Mover old access not removed',
       e.case.id,

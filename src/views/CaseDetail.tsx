@@ -56,13 +56,11 @@ function useCaseRunner(c: Case) {
 }
 
 function ActionRow({
-  c,
   a,
   view,
   approvals,
   run,
 }: {
-  c: Case;
   a: CaseAction;
   view: ReturnType<typeof viewCase>;
   approvals: boolean;
@@ -71,8 +69,10 @@ function ActionRow({
   const ent = entitlement(CATALOG, a.entitlementId);
   const step = view.steps.find((s) => s.def.id === a.stepId);
   const approvalStep = view.steps.find((s) => s.def.approvals);
-  const canDecide = a.status === 'awaiting-approval' && approvalStep && !['locked', 'done'].includes(approvalStep.status);
-  const canDo = !approvals && a.status === 'pending' && step && ['ready', 'in-progress'].includes(step.status);
+  const canDecide =
+    a.status === 'awaiting-approval' && approvalStep && !['locked', 'done'].includes(approvalStep.status);
+  const canDo =
+    !approvals && a.status === 'pending' && step && ['ready', 'in-progress'].includes(step.status);
   const label = entitlementLabel(ent);
   return (
     <li className={`item item-${a.status}`}>
@@ -83,7 +83,9 @@ function ActionRow({
           {label}
         </span>
         <span className="item-sub">
-          {ent.sensitivity !== 'standard' && <span className={`sens sens-${ent.sensitivity}`}>{ent.sensitivity}</span>}
+          {ent.sensitivity !== 'standard' && (
+            <span className={`sens sens-${ent.sensitivity}`}>{ent.sensitivity}</span>
+          )}
           {ent.approver && a.op === 'grant' && <span>Approver: {ent.approver}</span>}
           {a.adHoc && <span className="adhoc">Granted by hand, not in old role</span>}
           {a.doneAt && (
@@ -104,14 +106,18 @@ function ActionRow({
           <button
             type="button"
             className="btn btn-sm"
-            onClick={() => run((cc, actor, now) => decideApproval(cc, a.id, true, actor, now, CTX), `Approved: ${label}`)}
+            onClick={() =>
+              run((cc, actor, now) => decideApproval(cc, a.id, true, actor, now, CTX), `Approved: ${label}`)
+            }
           >
             Approve
           </button>
           <button
             type="button"
             className="btn btn-sm btn-ghost"
-            onClick={() => run((cc, actor, now) => decideApproval(cc, a.id, false, actor, now, CTX), `Denied: ${label}`)}
+            onClick={() =>
+              run((cc, actor, now) => decideApproval(cc, a.id, false, actor, now, CTX), `Denied: ${label}`)
+            }
           >
             Deny
           </button>
@@ -201,7 +207,9 @@ function StationPanel({ c, s, view }: { c: Case; s: StepView; view: ReturnType<t
             <button
               type="button"
               className="btn btn-sm"
-              onClick={() => run((cc, actor, now) => clearBlocker(cc, s.def.id, actor, now), 'Blocker cleared')}
+              onClick={() =>
+                run((cc, actor, now) => clearBlocker(cc, s.def.id, actor, now), 'Blocker cleared')
+              }
             >
               Clear blocker
             </button>
@@ -230,7 +238,7 @@ function StationPanel({ c, s, view }: { c: Case; s: StepView; view: ReturnType<t
           <h3>{s.def.approvals ? 'Approval decisions' : 'Access items at this station'}</h3>
           <ul className="items">
             {items.map((a) => (
-              <ActionRow key={a.id} c={c} a={a} view={view} approvals={!!s.def.approvals} run={run} />
+              <ActionRow key={a.id} a={a} view={view} approvals={!!s.def.approvals} run={run} />
             ))}
           </ul>
         </div>
@@ -248,7 +256,9 @@ function StationPanel({ c, s, view }: { c: Case; s: StepView; view: ReturnType<t
             <button
               type="button"
               className="btn"
-              onClick={() => run((cc, actor, now) => startStep(cc, s.def.id, actor, now), `Started: ${s.def.title}`)}
+              onClick={() =>
+                run((cc, actor, now) => startStep(cc, s.def.id, actor, now), `Started: ${s.def.title}`)
+              }
             >
               Start
             </button>
@@ -256,7 +266,9 @@ function StationPanel({ c, s, view }: { c: Case; s: StepView; view: ReturnType<t
           <button
             type="button"
             className="btn btn-ink"
-            onClick={() => run((cc, actor, now) => completeStep(cc, s.def.id, actor, now, CTX), `Done: ${s.def.title}`)}
+            onClick={() =>
+              run((cc, actor, now) => completeStep(cc, s.def.id, actor, now, CTX), `Done: ${s.def.title}`)
+            }
           >
             Complete station
           </button>
@@ -267,7 +279,8 @@ function StationPanel({ c, s, view }: { c: Case; s: StepView; view: ReturnType<t
           className="raise"
           onSubmit={(e) => {
             e.preventDefault();
-            if (run((cc, actor, now) => raiseBlocker(cc, s.def.id, blocker, actor, now), 'Blocker raised')) setBlocker('');
+            if (run((cc, actor, now) => raiseBlocker(cc, s.def.id, blocker, actor, now), 'Blocker raised'))
+              setBlocker('');
           }}
         >
           <label htmlFor="blocker-input">Raise a blocker</label>
@@ -303,7 +316,8 @@ function Migration({ c, view }: { c: Case; view: ReturnType<typeof viewCase> }) 
       <h2 id="mig-title">Device migration</h2>
       <p className="hint">
         From {m.fromDevice === 'none' ? 'no assigned device' : entitlement(CATALOG, m.fromDevice).name} to{' '}
-        {entitlement(CATALOG, m.toDevice).name}. Stages run in order; a failure blocks the station until it passes.
+        {entitlement(CATALOG, m.toDevice).name}. Stages run in order; a failure blocks the station until it
+        passes.
       </p>
       <ol className="mig-line">
         {m.stages.map((st, i) => (
@@ -311,7 +325,11 @@ function Migration({ c, view }: { c: Case; view: ReturnType<typeof viewCase> }) 
             <span className="mig-dot" aria-hidden="true" />
             <span className="mig-name">{label(st.id)}</span>
             <span className="mig-when">
-              {st.status === 'done' && st.at ? fmtDateTime(st.at) : st.status === 'failed' ? 'Failed' : 'Pending'}
+              {st.status === 'done' && st.at
+                ? fmtDateTime(st.at)
+                : st.status === 'failed'
+                  ? 'Failed'
+                  : 'Pending'}
             </span>
             {st.note && <span className="mig-note">{st.note}</span>}
           </li>
@@ -331,7 +349,10 @@ function Migration({ c, view }: { c: Case; view: ReturnType<typeof viewCase> }) 
                 type="button"
                 className="btn"
                 onClick={() =>
-                  run((cc, actor, now) => advanceMigration(cc, next.id, actor, now), `${label(next.id)}: done`)
+                  run(
+                    (cc, actor, now) => advanceMigration(cc, next.id, actor, now),
+                    `${label(next.id)}: done`,
+                  )
                 }
               >
                 Mark &ldquo;{label(next.id)}&rdquo; done
@@ -340,13 +361,21 @@ function Migration({ c, view }: { c: Case; view: ReturnType<typeof viewCase> }) 
                 className="raise-row"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  if (run((cc, actor, now) => failMigration(cc, next.id, note, actor, now), 'Failure recorded')) setNote('');
+                  if (
+                    run((cc, actor, now) => failMigration(cc, next.id, note, actor, now), 'Failure recorded')
+                  )
+                    setNote('');
                 }}
               >
                 <label className="sr-only" htmlFor="mig-note">
                   What failed
                 </label>
-                <input id="mig-note" value={note} placeholder="What failed?" onChange={(e) => setNote(e.target.value)} />
+                <input
+                  id="mig-note"
+                  value={note}
+                  placeholder="What failed?"
+                  onChange={(e) => setNote(e.target.value)}
+                />
                 <button type="submit" className="btn btn-sm btn-ghost">
                   Record failure
                 </button>
@@ -364,9 +393,7 @@ function AccessSection({ c, view }: { c: Case; view: ReturnType<typeof viewCase>
   const grants = c.actions.filter((a) => a.op === 'grant');
   const revokes = c.actions.filter((a) => a.op === 'revoke');
   const keep =
-    c.type === 'mover'
-      ? c.baselineGrants.filter((g) => !c.actions.some((a) => a.entitlementId === g))
-      : [];
+    c.type === 'mover' ? c.baselineGrants.filter((g) => !c.actions.some((a) => a.entitlementId === g)) : [];
   const col = (title: string, list: CaseAction[], cls: string, empty: string) => (
     <div className={`diff-col ${cls}`}>
       <h3>
@@ -377,7 +404,7 @@ function AccessSection({ c, view }: { c: Case; view: ReturnType<typeof viewCase>
       ) : (
         <ul className="items">
           {list.map((a) => (
-            <ActionRow key={a.id} c={c} a={a} view={view} approvals={false} run={run} />
+            <ActionRow key={a.id} a={a} view={view} approvals={false} run={run} />
           ))}
         </ul>
       )}
@@ -385,14 +412,21 @@ function AccessSection({ c, view }: { c: Case; view: ReturnType<typeof viewCase>
   );
   return (
     <section className="section" aria-labelledby="access-title">
-      <h2 id="access-title">{c.type === 'mover' ? 'Access diff: old role to new role' : c.type === 'joiner' ? 'Access to provision' : 'Access to revoke'}</h2>
+      <h2 id="access-title">
+        {c.type === 'mover'
+          ? 'Access diff: old role to new role'
+          : c.type === 'joiner'
+            ? 'Access to provision'
+            : 'Access to revoke'}
+      </h2>
       {error && (
         <p className="form-error" role="alert">
           {error}
         </p>
       )}
       <div className={`diff diff-${c.type}`}>
-        {c.type !== 'leaver' && col(c.type === 'mover' ? 'Add' : 'Grant', grants, 'diff-add', 'Nothing to add.')}
+        {c.type !== 'leaver' &&
+          col(c.type === 'mover' ? 'Add' : 'Grant', grants, 'diff-add', 'Nothing to add.')}
         {c.type !== 'joiner' && col('Remove', revokes, 'diff-remove', 'Nothing to remove.')}
         {c.type === 'mover' && (
           <div className="diff-col diff-keep">
@@ -518,7 +552,9 @@ export default function CaseDetail() {
           <button
             type="button"
             className="btn btn-sm"
-            onClick={() => downloadText(`${c.id}-audit.csv`, auditCsv(eventsFor(store.audit, { caseId: c.id })))}
+            onClick={() =>
+              downloadText(`${c.id}-audit.csv`, auditCsv(eventsFor(store.audit, { caseId: c.id })))
+            }
           >
             <DownloadSimple size={15} weight="bold" aria-hidden="true" />
             Audit CSV

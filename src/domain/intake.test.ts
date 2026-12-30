@@ -21,7 +21,12 @@ describe('validateIntake', () => {
   });
 
   it('needs a full name, role, site and a future weekday', () => {
-    const e = validateIntake({ ...base, name: 'Mara', roleId: 'base', site: '', effectiveDate: '2027-01-09' }, staff, [], TODAY);
+    const e = validateIntake(
+      { ...base, name: 'Mara', roleId: 'base', site: '', effectiveDate: '2027-01-09' },
+      staff,
+      [],
+      TODAY,
+    );
     expect(e.name).toMatch(/first and last/);
     expect(e.roleId).toBe('Choose a role.');
     expect(e.site).toBe('Choose a site.');
@@ -29,13 +34,21 @@ describe('validateIntake', () => {
   });
 
   it('rejects past dates, garbage dates and a same-day start', () => {
-    expect(validateIntake({ ...base, effectiveDate: '2026-12-29' }, staff, [], TODAY).effectiveDate).toMatch(/past/);
-    expect(validateIntake({ ...base, effectiveDate: '30/12/2026' }, staff, [], TODAY).effectiveDate).toBe('Enter a date.');
-    expect(validateIntake({ ...base, effectiveDate: TODAY }, staff, [], TODAY).effectiveDate).toMatch(/no time/);
+    expect(validateIntake({ ...base, effectiveDate: '2026-12-29' }, staff, [], TODAY).effectiveDate).toMatch(
+      /past/,
+    );
+    expect(validateIntake({ ...base, effectiveDate: '30/12/2026' }, staff, [], TODAY).effectiveDate).toBe(
+      'Enter a date.',
+    );
+    expect(validateIntake({ ...base, effectiveDate: TODAY }, staff, [], TODAY).effectiveDate).toMatch(
+      /no time/,
+    );
   });
 
   it('catches a duplicate name, ignoring case and extra spaces', () => {
-    expect(validateIntake({ ...base, name: ' kofi   MENSAH ' }, staff, [], TODAY).name).toMatch(/already works here/);
+    expect(validateIntake({ ...base, name: ' kofi   MENSAH ' }, staff, [], TODAY).name).toMatch(
+      /already works here/,
+    );
   });
 
   it('allows a leaver today but not for someone with an open case', () => {

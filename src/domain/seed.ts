@@ -33,22 +33,155 @@ export const IT_TEAM = ['Dana Okafor', 'Marcus Lindqvist', 'Priya Raman'] as con
 export const HR_LEAD = 'Lucia Ferreira';
 
 const FIRST = [
-  'Aaliyah', 'Andre', 'Beatriz', 'Bilal', 'Camille', 'Chen', 'Darius', 'Delphine', 'Emeka', 'Esther', 'Farah',
-  'Felipe', 'Gemma', 'Hiroshi', 'Imani', 'Isaac', 'Jamal', 'Joanna', 'Keisha', 'Kenji', 'Layla', 'Leon',
-  'Mariana', 'Mateo', 'Nadia', 'Noah', 'Olivia', 'Omar', 'Paloma', 'Quentin', 'Rosa', 'Rahul', 'Sade', 'Santiago',
-  'Talia', 'Theo', 'Uma', 'Victor', 'Wren', 'Xiomara', 'Yusuf', 'Zara', 'Abigail', 'Bao', 'Corinne', 'Dmitri',
-  'Eliana', 'Femi', 'Grace', 'Hector', 'Ifeoma', 'Jonah', 'Kalani', 'Lorenzo', 'Mei', 'Nikhil', 'Orla', 'Pedro',
-  'Rania', 'Soren', 'Tamsin', 'Valentina', 'Wesley', 'Yara', 'Ayesha', 'Brendan', 'Carmen', 'Desmond', 'Elif',
-  'Gabriel', 'Hana', 'Ivy', 'Jorge', 'Kofi', 'Lena', 'Malik', 'Nora', 'Owen', 'Priyanka', 'Ruth',
+  'Aaliyah',
+  'Andre',
+  'Beatriz',
+  'Bilal',
+  'Camille',
+  'Chen',
+  'Darius',
+  'Delphine',
+  'Emeka',
+  'Esther',
+  'Farah',
+  'Felipe',
+  'Gemma',
+  'Hiroshi',
+  'Imani',
+  'Isaac',
+  'Jamal',
+  'Joanna',
+  'Keisha',
+  'Kenji',
+  'Layla',
+  'Leon',
+  'Mariana',
+  'Mateo',
+  'Nadia',
+  'Noah',
+  'Olivia',
+  'Omar',
+  'Paloma',
+  'Quentin',
+  'Rosa',
+  'Rahul',
+  'Sade',
+  'Santiago',
+  'Talia',
+  'Theo',
+  'Uma',
+  'Victor',
+  'Wren',
+  'Xiomara',
+  'Yusuf',
+  'Zara',
+  'Abigail',
+  'Bao',
+  'Corinne',
+  'Dmitri',
+  'Eliana',
+  'Femi',
+  'Grace',
+  'Hector',
+  'Ifeoma',
+  'Jonah',
+  'Kalani',
+  'Lorenzo',
+  'Mei',
+  'Nikhil',
+  'Orla',
+  'Pedro',
+  'Rania',
+  'Soren',
+  'Tamsin',
+  'Valentina',
+  'Wesley',
+  'Yara',
+  'Ayesha',
+  'Brendan',
+  'Carmen',
+  'Desmond',
+  'Elif',
+  'Gabriel',
+  'Hana',
+  'Ivy',
+  'Jorge',
+  'Kofi',
+  'Lena',
+  'Malik',
+  'Nora',
+  'Owen',
+  'Priyanka',
+  'Ruth',
 ];
 const LAST = [
-  'Abernathy', 'Adeyemi', 'Alvarez', 'Bergstrom', 'Bianchi', 'Caldwell', 'Castillo', 'Chowdhury', 'Dalton',
-  'Delacroix', 'Eriksen', 'Fairbanks', 'Farouk', 'Gallagher', 'Guzman', 'Hargrove', 'Haddad', 'Iwasaki', 'Jensen',
-  'Kaur', 'Kowalski', 'Langston', 'Lindgren', 'Mbeki', 'McAllister', 'Moreau', 'Nakamura', 'Navarro', 'Oduya',
-  'Ortega', 'Pemberton', 'Petrova', 'Quiroga', 'Rasmussen', 'Reyes', 'Sandoval', 'Schaefer', 'Sinclair',
-  'Takahashi', 'Thibodeaux', 'Underwood', 'Vasquez', 'Whitaker', 'Xu', 'Yamamoto', 'Zielinski', 'Bancroft',
-  'Coleman', 'Dubois', 'Esposito', 'Fontaine', 'Greer', 'Holloway', 'Ibarra', 'Jovanovic', 'Kimura', 'Lowell',
-  'Mensah', 'Novak', 'Okonkwo', 'Prescott', 'Rahman', 'Salazar', 'Tran', 'Valdez', 'Winslow', 'Youssef',
+  'Abernathy',
+  'Adeyemi',
+  'Alvarez',
+  'Bergstrom',
+  'Bianchi',
+  'Caldwell',
+  'Castillo',
+  'Chowdhury',
+  'Dalton',
+  'Delacroix',
+  'Eriksen',
+  'Fairbanks',
+  'Farouk',
+  'Gallagher',
+  'Guzman',
+  'Hargrove',
+  'Haddad',
+  'Iwasaki',
+  'Jensen',
+  'Kaur',
+  'Kowalski',
+  'Langston',
+  'Lindgren',
+  'Mbeki',
+  'McAllister',
+  'Moreau',
+  'Nakamura',
+  'Navarro',
+  'Oduya',
+  'Ortega',
+  'Pemberton',
+  'Petrova',
+  'Quiroga',
+  'Rasmussen',
+  'Reyes',
+  'Sandoval',
+  'Schaefer',
+  'Sinclair',
+  'Takahashi',
+  'Thibodeaux',
+  'Underwood',
+  'Vasquez',
+  'Whitaker',
+  'Xu',
+  'Yamamoto',
+  'Zielinski',
+  'Bancroft',
+  'Coleman',
+  'Dubois',
+  'Esposito',
+  'Fontaine',
+  'Greer',
+  'Holloway',
+  'Ibarra',
+  'Jovanovic',
+  'Kimura',
+  'Lowell',
+  'Mensah',
+  'Novak',
+  'Okonkwo',
+  'Prescott',
+  'Rahman',
+  'Salazar',
+  'Tran',
+  'Valdez',
+  'Winslow',
+  'Youssef',
 ];
 
 /** Staff per clinic site and role (job role id: count). */
@@ -151,7 +284,8 @@ export function generateSeed(today: string): SeedData {
   for (const p of people) {
     if (p === ceo) continue;
     if (['executive', 'it-technician', 'hr-generalist', 'finance-analyst'].includes(p.roleId)) {
-      p.managerId = p.roleId === 'it-technician' && p.name !== 'Priya Raman' ? byName('Priya Raman').id : ceo.id;
+      p.managerId =
+        p.roleId === 'it-technician' && p.name !== 'Priya Raman' ? byName('Priya Raman').id : ceo.id;
       continue;
     }
     if (p.site === 'remote') {
@@ -195,7 +329,12 @@ export function generateSeed(today: string): SeedData {
     person: Person,
     openedAt: string,
     effectiveDate: string,
-    extra: { toRoleId?: string; toSite?: SiteId; termination?: 'voluntary' | 'involuntary'; note?: string } = {},
+    extra: {
+      toRoleId?: string;
+      toSite?: SiteId;
+      termination?: 'voluntary' | 'involuntary';
+      note?: string;
+    } = {},
   ) => {
     const id = `${prefix[type]}-${String(++counters[type]).padStart(4, '0')}`;
     const r = openCase({ id, type, person, openedAt, effectiveDate, actor: hr, ...extra }, CTX);
@@ -203,10 +342,13 @@ export function generateSeed(today: string): SeedData {
     return r.case;
   };
 
-  const done = (c: Case, step: string, when: string, actor: string) => ok(completeStep(c, step, actor, when, CTX));
+  const done = (c: Case, step: string, when: string, actor: string) =>
+    ok(completeStep(c, step, actor, when, CTX));
   const approveAll = (c: Case, when: string, actor: string, except: string[] = []) => {
     let cur = c;
-    for (const a of c.actions.filter((x) => x.status === 'awaiting-approval' && !except.includes(x.entitlementId))) {
+    for (const a of c.actions.filter(
+      (x) => x.status === 'awaiting-approval' && !except.includes(x.entitlementId),
+    )) {
       cur = ok(decideApproval(cur, a.id, true, actor, when, CTX));
     }
     return cur;
@@ -245,7 +387,8 @@ export function generateSeed(today: string): SeedData {
     ];
     for (const [roleId, site, offset] of history) {
       const p = hire(newName(), roleId, site);
-      p.managerId = people.find((m) => m.roleId === 'manager' && m.site === site)?.id ?? byName('Ines Calderon').id;
+      p.managerId =
+        people.find((m) => m.roleId === 'manager' && m.site === site)?.id ?? byName('Ines Calderon').id;
       const last = bd(offset);
       let c = open('leaver', p, at(addBusinessDays(last, -10), '09:20'), last);
       c = done(c, 'hr-notice', at(addBusinessDays(last, -10), '11:00'), hr);
@@ -307,7 +450,15 @@ export function generateSeed(today: string): SeedData {
     c = done(c, 'app-access', at(bd(-4), '10:30'), it2);
     c = done(c, 'welcome-kit', at(bd(-3), '09:00'), 'Ines Calderon');
     c = ok(startStep(c, 'device-prep', it2, at(bd(-3), '13:00')));
-    c = ok(raiseBlocker(c, 'device-prep', 'Laptop backordered at the supplier, ETA Friday', it2, at(bd(-2), '10:10')));
+    c = ok(
+      raiseBlocker(
+        c,
+        'device-prep',
+        'Laptop backordered at the supplier, ETA Friday',
+        it2,
+        at(bd(-2), '10:10'),
+      ),
+    );
     finishPerson(c, p);
   }
   {
@@ -388,14 +539,23 @@ export function generateSeed(today: string): SeedData {
     if (nursing) c = ok(completeAction(c, nursing.id, it1, at(eff, '09:00'), CTX));
     c = stage(c, 'backup', at(eff, '10:15'), it2);
     c = ok(
-      failMigration(c, 'compat', 'Firmware too old for the Windows 11 image, update scheduled', it2, at(eff, '11:00')),
+      failMigration(
+        c,
+        'compat',
+        'Firmware too old for the Windows 11 image, update scheduled',
+        it2,
+        at(eff, '11:00'),
+      ),
     );
     finishPerson(c, p);
   }
   {
     // Biller moving to finance in Asheville, opened this morning.
     const p = pick('biller', 'remote', 3);
-    const c = open('mover', p, at(anchor, '09:05'), bd(9), { toRoleId: 'finance-analyst', toSite: 'asheville' });
+    const c = open('mover', p, at(anchor, '09:05'), bd(9), {
+      toRoleId: 'finance-analyst',
+      toSite: 'asheville',
+    });
     finishPerson(c, p);
   }
 
@@ -435,7 +595,15 @@ export function generateSeed(today: string): SeedData {
     c = done(c, 'mailbox', at(addBusinessDays(last, 1), '10:00'), it2);
     const relay = c.actions.find((a) => a.entitlementId === 'app.relay');
     if (relay) c = ok(completeAction(c, relay.id, it2, at(addBusinessDays(last, 1), '10:20'), CTX));
-    c = ok(raiseBlocker(c, 'device-collect', 'Return box sent, waiting for courier pickup', 'Ines Calderon', at(last, '12:00')));
+    c = ok(
+      raiseBlocker(
+        c,
+        'device-collect',
+        'Return box sent, waiting for courier pickup',
+        'Ines Calderon',
+        at(last, '12:00'),
+      ),
+    );
     finishPerson(c, p);
   }
   {
@@ -454,8 +622,13 @@ export function generateSeed(today: string): SeedData {
   }
 
   // Order the log by time (stable), then seal it into one hash chain.
-  const ordered = drafts.map((d, i) => ({ d, i })).sort((a, b) => (a.d.at === b.d.at ? a.i - b.i : a.d.at < b.d.at ? -1 : 1));
-  const audit = seal([], ordered.map((x) => x.d));
+  const ordered = drafts
+    .map((d, i) => ({ d, i }))
+    .sort((a, b) => (a.d.at === b.d.at ? a.i - b.i : a.d.at < b.d.at ? -1 : 1));
+  const audit = seal(
+    [],
+    ordered.map((x) => x.d),
+  );
   cases.sort((a, b) => (a.openedAt < b.openedAt ? 1 : -1));
   return { people, cases, audit, clock, anchor };
 }

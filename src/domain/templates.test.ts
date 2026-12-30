@@ -87,11 +87,7 @@ describe('resolveTemplate', () => {
   });
 
   it('a child can grant back something its parent excluded', () => {
-    const list = [
-      t('g', [], ['app.relay']),
-      t('p', ['g'], [], ['app.relay']),
-      t('c', ['p'], ['app.relay']),
-    ];
+    const list = [t('g', [], ['app.relay']), t('p', ['g'], [], ['app.relay']), t('c', ['p'], ['app.relay'])];
     expect(resolvedIds('p', 'boone', list, CATALOG)).toEqual([]);
     expect(resolvedIds('c', 'boone', list, CATALOG)).toEqual(['app.relay']);
   });
@@ -108,7 +104,9 @@ describe('resolveTemplate', () => {
   });
 
   it('rejects unknown entitlement ids', () => {
-    expect(() => resolvedIds('x', 'boone', [t('x', [], ['app.nope'])], CATALOG)).toThrow('unknown entitlement "app.nope"');
+    expect(() => resolvedIds('x', 'boone', [t('x', [], ['app.nope'])], CATALOG)).toThrow(
+      'unknown entitlement "app.nope"',
+    );
   });
 
   it('gives each job role exactly one primary EHR level when it has EHR access', () => {

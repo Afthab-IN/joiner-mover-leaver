@@ -54,7 +54,11 @@ describe('generateSeed', () => {
     expect(lineHealth(s.cases, 'joiner', s.clock).status).toBe('minor');
     expect(lineHealth(s.cases, 'leaver', s.clock).status).toBe('severe');
     const blocked = s.cases.flatMap((c) => viewCase(c, s.clock).steps.filter((x) => x.status === 'blocked'));
-    expect(blocked.map((b) => b.def.id).sort()).toEqual(['device-collect', 'device-migration', 'device-prep']);
+    expect(blocked.map((b) => b.def.id).sort()).toEqual([
+      'device-collect',
+      'device-migration',
+      'device-prep',
+    ]);
   });
 
   it('has a licence position with reclaimed seats and some leakage', () => {

@@ -127,7 +127,13 @@ export const ENTITLEMENTS: Entitlement[] = [
     approver: 'IT Manager',
   }),
   e({ id: 'group.all-staff', kind: 'group', name: 'All staff', sensitivity: 'standard' }),
-  e({ id: 'group.vpn', kind: 'group', name: 'Mesh VPN users', sensitivity: 'elevated', approver: 'IT Manager' }),
+  e({
+    id: 'group.vpn',
+    kind: 'group',
+    name: 'Mesh VPN users',
+    sensitivity: 'elevated',
+    approver: 'IT Manager',
+  }),
 
   // ChartWell EHR levels (one per person)
   e({
@@ -274,8 +280,21 @@ export const ENTITLEMENTS: Entitlement[] = [
     approver: 'Care Coordination Lead',
     licenceId: 'lic.harbor',
   }),
-  e({ id: 'app.efax', kind: 'app', name: 'Referral e-fax inbox', sensitivity: 'elevated', approver: 'Privacy Officer' }),
-  e({ id: 'app.hris', kind: 'app', name: 'Cedarline HR portal', level: 'Employee', system: 'hris', sensitivity: 'standard' }),
+  e({
+    id: 'app.efax',
+    kind: 'app',
+    name: 'Referral e-fax inbox',
+    sensitivity: 'elevated',
+    approver: 'Privacy Officer',
+  }),
+  e({
+    id: 'app.hris',
+    kind: 'app',
+    name: 'Cedarline HR portal',
+    level: 'Employee',
+    system: 'hris',
+    sensitivity: 'standard',
+  }),
   e({
     id: 'app.hris.manager',
     kind: 'app',
@@ -318,16 +337,48 @@ export const ENTITLEMENTS: Entitlement[] = [
   e({ id: 'group.care', kind: 'group', name: 'Care coordination', sensitivity: 'standard' }),
   e({ id: 'group.managers', kind: 'group', name: 'People managers', sensitivity: 'standard' }),
   e({ id: 'group.hr', kind: 'group', name: 'HR team', sensitivity: 'elevated', approver: 'HR Director' }),
-  e({ id: 'group.finance', kind: 'group', name: 'Finance team', sensitivity: 'elevated', approver: 'Finance Director' }),
-  e({ id: 'group.it-admins', kind: 'group', name: 'IT administrators', sensitivity: 'restricted', approver: 'IT Manager' }),
+  e({
+    id: 'group.finance',
+    kind: 'group',
+    name: 'Finance team',
+    sensitivity: 'elevated',
+    approver: 'Finance Director',
+  }),
+  e({
+    id: 'group.it-admins',
+    kind: 'group',
+    name: 'IT administrators',
+    sensitivity: 'restricted',
+    approver: 'IT Manager',
+  }),
   e({ id: 'group.leadership', kind: 'group', name: 'Leadership', sensitivity: 'elevated', approver: 'CEO' }),
 
   // Hardware
-  e({ id: 'hw.shared-workstation', kind: 'hardware', name: 'Shared exam-room workstation login', sensitivity: 'standard' }),
-  e({ id: 'hw.clinical-laptop', kind: 'hardware', name: 'Clinical laptop (Windows 11)', sensitivity: 'standard' }),
+  e({
+    id: 'hw.shared-workstation',
+    kind: 'hardware',
+    name: 'Shared exam-room workstation login',
+    sensitivity: 'standard',
+  }),
+  e({
+    id: 'hw.clinical-laptop',
+    kind: 'hardware',
+    name: 'Clinical laptop (Windows 11)',
+    sensitivity: 'standard',
+  }),
   e({ id: 'hw.tablet', kind: 'hardware', name: 'Rugged tablet', sensitivity: 'standard' }),
-  e({ id: 'hw.frontdesk-pc', kind: 'hardware', name: 'Front desk PC, scanner, headset', sensitivity: 'standard' }),
-  e({ id: 'hw.laptop', kind: 'hardware', name: 'Laptop with dock and dual monitors', sensitivity: 'standard' }),
+  e({
+    id: 'hw.frontdesk-pc',
+    kind: 'hardware',
+    name: 'Front desk PC, scanner, headset',
+    sensitivity: 'standard',
+  }),
+  e({
+    id: 'hw.laptop',
+    kind: 'hardware',
+    name: 'Laptop with dock and dual monitors',
+    sensitivity: 'standard',
+  }),
   e({ id: 'hw.macbook', kind: 'hardware', name: 'MacBook Pro', sensitivity: 'standard' }),
   e({ id: 'hw.phone', kind: 'hardware', name: 'Managed iPhone', sensitivity: 'standard' }),
   e({ id: 'hw.headset', kind: 'hardware', name: 'Softphone headset', sensitivity: 'standard' }),
@@ -335,9 +386,24 @@ export const ENTITLEMENTS: Entitlement[] = [
 
   // Training
   e({ id: 'trn.hipaa', kind: 'training', name: 'HIPAA privacy and security', sensitivity: 'standard' }),
-  e({ id: 'trn.phishing', kind: 'training', name: 'Security awareness and phishing', sensitivity: 'standard' }),
-  e({ id: 'trn.chartwell-clinical', kind: 'training', name: 'ChartWell clinical workflows', sensitivity: 'standard' }),
-  e({ id: 'trn.chartwell-frontdesk', kind: 'training', name: 'ChartWell scheduling', sensitivity: 'standard' }),
+  e({
+    id: 'trn.phishing',
+    kind: 'training',
+    name: 'Security awareness and phishing',
+    sensitivity: 'standard',
+  }),
+  e({
+    id: 'trn.chartwell-clinical',
+    kind: 'training',
+    name: 'ChartWell clinical workflows',
+    sensitivity: 'standard',
+  }),
+  e({
+    id: 'trn.chartwell-frontdesk',
+    kind: 'training',
+    name: 'ChartWell scheduling',
+    sensitivity: 'standard',
+  }),
   e({ id: 'trn.coding', kind: 'training', name: 'Coding and compliance refresher', sensitivity: 'standard' }),
   e({ id: 'trn.pci', kind: 'training', name: 'Card payment handling', sensitivity: 'standard' }),
   e({ id: 'trn.manager', kind: 'training', name: 'Managing people at Cedarline', sensitivity: 'standard' }),

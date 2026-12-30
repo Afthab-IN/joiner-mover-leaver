@@ -3,6 +3,8 @@
 export interface DagNode {
   id: string;
   dependsOn: readonly string[];
+  /** Optional map hint: preferred branch lane (ignored for the trunk). */
+  lane?: number;
 }
 
 export class DagError extends Error {
@@ -168,6 +170,13 @@ export interface MapEdge {
   from: string;
   to: string;
   trunk: boolean;
+  /**
+   * Where the 45 degree bend sits. Branching away from the trunk bends at the start, merging
+   * back bends at the end, so the straight part runs along the outer lane.
+   */
+  bend: 'start' | 'end';
+  /** Lane of the straight part of the track. */
+  runLane: number;
 }
 
 /**
@@ -195,7 +204,7 @@ export function layoutMetro(nodes: readonly DagNode[]): { nodes: MapNode[]; edge
     const parentLanes = (node?.dependsOn ?? [])
       .map((p) => out.get(p)?.lane)
       .filter((l): l is number => l !== undefined && l !== 0);
-    const preferred = [...parentLanes, ...lanes];
+    const preferred = [...(node?.lane !== undefined ? [node.lane] : []), ...parentLanes, ...lanes];
     const lane = preferred.find((l) => !taken.has(`${col}:${l}`)) ?? lanes.length + col;
     taken.add(`${col}:${lane}`);
     out.set(id, { id, col, lane });
@@ -203,8 +212,12 @@ export function layoutMetro(nodes: readonly DagNode[]): { nodes: MapNode[]; edge
   const edges: MapEdge[] = [];
   for (const n of nodes) {
     for (const dep of n.dependsOn) {
-      const trunkEdge = trunkSet.has(dep) && trunkSet.has(n.id) && trunk.indexOf(n.id) === trunk.indexOf(dep) + 1;
-      edges.push({ from: dep, to: n.id, trunk: trunkEdge });
+      const trunkEdge =
+        trunkSet.has(dep) && trunkSet.has(n.id) && trunk.indexOf(n.id) === trunk.indexOf(dep) + 1;
+      const la = out.get(dep)?.lane ?? 0;
+      const lb = out.get(n.id)?.lane ?? 0;
+      const bend = la === 0 || Math.abs(la) < Math.abs(lb) ? 'start' : 'end';
+      edges.push({ from: dep, to: n.id, trunk: trunkEdge, bend, runLane: bend === 'start' ? lb : la });
     }
   }
   const cols = Math.max(0, ...[...d.values()]) + 1;

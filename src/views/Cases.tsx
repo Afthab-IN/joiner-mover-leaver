@@ -58,7 +58,10 @@ export default function Cases() {
     if (state === 'closed' && !v.closed) return false;
     if (state === 'late' && v.breached.length === 0) return false;
     if (site && c.site !== site) return false;
-    if (step && !v.steps.some((s) => s.def.id === step && ['ready', 'in-progress', 'blocked'].includes(s.status))) {
+    if (
+      step &&
+      !v.steps.some((s) => s.def.id === step && ['ready', 'in-progress', 'blocked'].includes(s.status))
+    ) {
       return false;
     }
     if (q) {
@@ -92,14 +95,23 @@ export default function Cases() {
             All lines
           </button>
           {TYPES.map((t) => (
-            <button key={t} type="button" aria-pressed={line === t} className={`seg-${t}`} onClick={() => set('line', t)}>
+            <button
+              key={t}
+              type="button"
+              aria-pressed={line === t}
+              className={`seg-${t}`}
+              onClick={() => set('line', t)}
+            >
               {LINE_LABEL[t]}
             </button>
           ))}
         </div>
         <label className="field-inline">
           <span>Show</span>
-          <select value={state} onChange={(e) => set('state', e.target.value === 'open' ? '' : e.target.value)}>
+          <select
+            value={state}
+            onChange={(e) => set('state', e.target.value === 'open' ? '' : e.target.value)}
+          >
             <option value="open">Open cases</option>
             <option value="late">Past SLA</option>
             <option value="closed">Closed</option>
@@ -139,7 +151,11 @@ export default function Cases() {
 
       {filtered.length === 0 ? (
         <Empty title="No cases match these filters">
-          <button type="button" className="btn btn-sm" onClick={() => setParams({ state: 'all' }, { replace: true })}>
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() => setParams({ state: 'all' }, { replace: true })}
+          >
             Show every case
           </button>
         </Empty>

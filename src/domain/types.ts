@@ -122,6 +122,8 @@ export interface StepDef {
   approvals?: boolean;
   /** This step hosts the device migration sub-flow. */
   deviceMigration?: boolean;
+  /** Map hint: which branch lane to draw this station on (0 is the trunk). */
+  lane?: number;
 }
 
 export interface WorkflowDef {

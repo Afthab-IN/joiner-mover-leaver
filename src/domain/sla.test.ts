@@ -78,14 +78,14 @@ describe('businessHoursBetween', () => {
 describe('dueAt', () => {
   it('anchors on the effective date at 08:00', () => {
     expect(effectiveStart('2027-01-04')).toBe(t('2027-01-04', '08:00'));
-    expect(dueAt({ anchor: 'effective', offsetHours: 4, clock: 'business' }, t(MON, '10:00'), '2027-01-04')).toBe(
-      t('2027-01-04', '12:00'),
-    );
+    expect(
+      dueAt({ anchor: 'effective', offsetHours: 4, clock: 'business' }, t(MON, '10:00'), '2027-01-04'),
+    ).toBe(t('2027-01-04', '12:00'));
   });
   it('uses calendar hours for a same-day access cut (17:00 on the last day)', () => {
-    expect(dueAt({ anchor: 'effective', offsetHours: 9, clock: 'calendar' }, t(MON, '10:00'), '2027-01-01')).toBe(
-      t('2027-01-01', '17:00'),
-    );
+    expect(
+      dueAt({ anchor: 'effective', offsetHours: 9, clock: 'calendar' }, t(MON, '10:00'), '2027-01-01'),
+    ).toBe(t('2027-01-01', '17:00'));
   });
   it('runs a calendar clock through the night for involuntary exits', () => {
     expect(dueAt({ anchor: 'opened', offsetHours: 1, clock: 'calendar' }, t(MON, '16:45'), MON)).toBe(
@@ -93,9 +93,9 @@ describe('dueAt', () => {
     );
   });
   it('counts business days before a start date', () => {
-    expect(dueAt({ anchor: 'effective', offsetHours: -27, clock: 'business' }, t(MON, '10:00'), '2027-01-04')).toBe(
-      t('2026-12-30', '08:00'),
-    );
+    expect(
+      dueAt({ anchor: 'effective', offsetHours: -27, clock: 'business' }, t(MON, '10:00'), '2027-01-04'),
+    ).toBe(t('2026-12-30', '08:00'));
   });
 });
 
@@ -129,6 +129,6 @@ describe('formatDuration', () => {
   it('formats minutes, hours and days', () => {
     expect(formatDuration(45 * 60_000)).toBe('45m');
     expect(formatDuration(-(3 * 60 + 5) * 60_000)).toBe('3h 05m');
-    expect(formatDuration((50 * 60) * 60_000)).toBe('2d 2h');
+    expect(formatDuration(50 * 60 * 60_000)).toBe('2d 2h');
   });
 });

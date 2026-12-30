@@ -62,7 +62,10 @@ export function NewCase({ onClose }: { onClose: () => void }) {
     }));
   };
 
-  const busy = useMemo(() => new Set(store.cases.filter((c) => !c.closedAt).map((c) => c.personId)), [store.cases]);
+  const busy = useMemo(
+    () => new Set(store.cases.filter((c) => !c.closedAt).map((c) => c.personId)),
+    [store.cases],
+  );
   const eligible = useMemo(
     () =>
       store.people
@@ -117,10 +120,15 @@ export function NewCase({ onClose }: { onClose: () => void }) {
       newPerson = {
         id: `p-${String(n).padStart(3, '0')}n`,
         name,
-        email: `${name.toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, '.')}@cedarlinehealth.example`,
+        email: `${name
+          .toLowerCase()
+          .replace(/[^a-z ]/g, '')
+          .replace(/\s+/g, '.')}@cedarlinehealth.example`,
         roleId: form.roleId,
         site,
-        managerId: store.people.find((m) => m.roleId === 'manager' && m.site === site && m.status === 'active')?.id ?? null,
+        managerId:
+          store.people.find((m) => m.roleId === 'manager' && m.site === site && m.status === 'active')?.id ??
+          null,
         status: 'pre-start',
         startDate: form.effectiveDate,
         grants: [],
@@ -140,7 +148,8 @@ export function NewCase({ onClose }: { onClose: () => void }) {
     navigate(`/cases/${c.id}`);
   };
 
-  const err = (k: keyof IntakeForm) => (errors[k] ? { 'aria-invalid': true, 'aria-describedby': `${uid}-${k}-err` } : {});
+  const err = (k: keyof IntakeForm) =>
+    errors[k] ? { 'aria-invalid': true, 'aria-describedby': `${uid}-${k}-err` } : {};
 
   return (
     <section className={`panel new-case line-${form.type}`} aria-labelledby={`${uid}-title`}>
@@ -207,7 +216,12 @@ export function NewCase({ onClose }: { onClose: () => void }) {
           {form.type !== 'leaver' && (
             <label className="field">
               <span>{form.type === 'mover' ? 'New role' : 'Role'}</span>
-              <select id={`${uid}-roleId`} value={form.roleId} onChange={(e) => update({ roleId: e.target.value })} {...err('roleId')}>
+              <select
+                id={`${uid}-roleId`}
+                value={form.roleId}
+                onChange={(e) => update({ roleId: e.target.value })}
+                {...err('roleId')}
+              >
                 <option value="">Choose a role</option>
                 {JOB_ROLES.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -240,7 +254,13 @@ export function NewCase({ onClose }: { onClose: () => void }) {
           )}
 
           <label className="field">
-            <span>{form.type === 'joiner' ? 'Start date' : form.type === 'mover' ? 'Effective date' : 'Last working day'}</span>
+            <span>
+              {form.type === 'joiner'
+                ? 'Start date'
+                : form.type === 'mover'
+                  ? 'Effective date'
+                  : 'Last working day'}
+            </span>
             <input
               id={`${uid}-effectiveDate`}
               type="date"

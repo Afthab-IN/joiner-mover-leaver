@@ -43,7 +43,10 @@ export function freedSeats(c: Case, catalog: Catalog): FreedSeat[] {
   for (const lic of before) {
     if (after.has(lic)) continue;
     const dates = c.actions
-      .filter((a) => a.op === 'revoke' && a.status === 'done' && entitlement(catalog, a.entitlementId).licenceId === lic)
+      .filter(
+        (a) =>
+          a.op === 'revoke' && a.status === 'done' && entitlement(catalog, a.entitlementId).licenceId === lic,
+      )
       .map((a) => a.doneAt ?? '')
       .sort();
     const at = dates[dates.length - 1];
@@ -64,7 +67,12 @@ export interface Leak {
  * Seats still assigned to someone whose last day has passed. Cost accrues per whole day after the
  * end of the last working day (17:00).
  */
-export function leaks(cases: readonly Case[], licences: readonly Licence[], catalog: Catalog, now: string): Leak[] {
+export function leaks(
+  cases: readonly Case[],
+  licences: readonly Licence[],
+  catalog: Catalog,
+  now: string,
+): Leak[] {
   const byId = new Map(licences.map((l) => [l.id, l]));
   const out: Leak[] = [];
   for (const c of cases) {
@@ -75,7 +83,13 @@ export function leaks(cases: readonly Case[], licences: readonly Licence[], cata
     for (const lic of licencesHeld(grantsAfter(c), catalog)) {
       const l = byId.get(lic);
       if (!l) continue;
-      out.push({ licenceId: lic, personId: c.personId, caseId: c.id, days, cost: roundMoney(days * dailyCost(l)) });
+      out.push({
+        licenceId: lic,
+        personId: c.personId,
+        caseId: c.id,
+        days,
+        cost: roundMoney(days * dailyCost(l)),
+      });
     }
   }
   return out;
@@ -150,7 +164,9 @@ export function reclaimReport(
   const personById = new Map(people.map((p) => [p.id, p]));
 
   const rows = licences.map((l): LicenceRow => {
-    const assigned = people.filter((p) => p.status !== 'departed' && licencesHeld(p.grants, catalog).has(l.id)).length;
+    const assigned = people.filter(
+      (p) => p.status !== 'departed' && licencesHeld(p.grants, catalog).has(l.id),
+    ).length;
     const leakRows = leakList.filter((x) => x.licenceId === l.id);
     const holdingDeparted = people.filter(
       (p) => p.status === 'departed' && licencesHeld(p.grants, catalog).has(l.id),

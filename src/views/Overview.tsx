@@ -37,7 +37,8 @@ function StartHere({ onHide }: { onHide: () => void }) {
             The <strong>line status</strong> board shows where deadlines are slipping.
           </li>
           <li>
-            Open a case, click a station, and finish the work. Try the involuntary leaver whose access is still on.
+            Open a case, click a station, and finish the work. Try the involuntary leaver whose access is
+            still on.
           </li>
           <li>
             Use <strong>+1 hour</strong> on the demo clock to watch deadlines pass, then check the{' '}
@@ -77,7 +78,10 @@ export default function Overview() {
   const health = TYPES.map((t) => ({ type: t, ...lineHealth(cases, t, clock) }));
   const exposure = leaverExposure(cases, clock, CTX.catalog);
   const creep = privilegeCreep(cases, clock, CTX.catalog).filter((c) => c.overdue);
-  const reclaim = useMemo(() => reclaimReport(LICENCES, people, cases, CTX.catalog, clock), [people, cases, clock]);
+  const reclaim = useMemo(
+    () => reclaimReport(LICENCES, people, cases, CTX.catalog, clock),
+    [people, cases, clock],
+  );
   const breached = views
     .flatMap((v) => v.breached.map((s) => ({ v, s })))
     .sort((a, b) => a.s.sla.marginMs - b.s.sla.marginMs);
@@ -150,7 +154,9 @@ export default function Overview() {
 
       <section className="strip-maps" aria-labelledby="lines-title">
         <h2 id="lines-title">Where cases are on each line</h2>
-        <p className="hint">Each station shows how many open cases are working on that step. Select one to see them.</p>
+        <p className="hint">
+          Each station shows how many open cases are working on that step. Select one to see them.
+        </p>
         {TYPES.map((t) => {
           const wf = WORKFLOWS[t];
           const order = topoSort(wf.steps);
@@ -166,11 +172,18 @@ export default function Overview() {
                   const def = wf.steps.find((s) => s.id === id);
                   if (!def) return null;
                   const here = typeViews.filter((v) =>
-                    v.steps.some((s) => s.def.id === id && ['ready', 'in-progress', 'blocked'].includes(s.status)),
+                    v.steps.some(
+                      (s) => s.def.id === id && ['ready', 'in-progress', 'blocked'].includes(s.status),
+                    ),
                   );
-                  const late = here.filter((v) => v.steps.some((s) => s.def.id === id && s.sla.state === 'breached'));
+                  const late = here.filter((v) =>
+                    v.steps.some((s) => s.def.id === id && s.sla.state === 'breached'),
+                  );
                   return (
-                    <li key={id} className={`strip-stop ${here.length ? 'has-cases' : ''} ${late.length ? 'has-late' : ''}`}>
+                    <li
+                      key={id}
+                      className={`strip-stop ${here.length ? 'has-cases' : ''} ${late.length ? 'has-late' : ''}`}
+                    >
                       <Link
                         to={`/cases?line=${t}&step=${id}`}
                         aria-label={`${def.title}: ${here.length} open case${here.length === 1 ? '' : 's'}${
@@ -206,8 +219,10 @@ export default function Overview() {
                     <span className="late-main">
                       <strong>{s.def.title}</strong>
                       <span>
-                        {v.case.id} · {p?.name ?? 'Unknown'} ·{' '}
-                        {roleName(v.case.type === 'joiner' ? v.case.toRoleId : (v.case.fromRoleId ?? p?.roleId))}
+                        {v.case.id}, {p?.name ?? 'Unknown'},{' '}
+                        {roleName(
+                          v.case.type === 'joiner' ? v.case.toRoleId : (v.case.fromRoleId ?? p?.roleId),
+                        )}
                       </span>
                     </span>
                     <OwnerChip owner={s.def.owner} />

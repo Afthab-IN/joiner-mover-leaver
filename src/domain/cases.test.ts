@@ -29,7 +29,10 @@ const OPEN = T('2026-12-21', '09:00');
 
 function joiner() {
   const p = person('nurse', 'charlotte', { status: 'pre-start', grants: [] });
-  return openCase({ id: 'JN-1', type: 'joiner', person: p, openedAt: OPEN, effectiveDate: '2027-01-04', actor: 'HR' }, ctx);
+  return openCase(
+    { id: 'JN-1', type: 'joiner', person: p, openedAt: OPEN, effectiveDate: '2027-01-04', actor: 'HR' },
+    ctx,
+  );
 }
 
 describe('openCase', () => {
@@ -46,29 +49,57 @@ describe('openCase', () => {
 
   it('holds elevated and restricted items for approval', () => {
     const { case: c } = joiner();
-    expect(c.actions.find((a) => a.entitlementId === 'app.chartwell.nursing')?.status).toBe('awaiting-approval');
+    expect(c.actions.find((a) => a.entitlementId === 'app.chartwell.nursing')?.status).toBe(
+      'awaiting-approval',
+    );
     expect(c.actions.find((a) => a.entitlementId === 'group.all-staff')?.status).toBe('pending');
   });
 
   it('plans a mover from the diff, with a device migration when the primary device changes', () => {
     const p = person('ma', 'greenville');
     const { case: c } = openCase(
-      { id: 'MV-1', type: 'mover', person: p, openedAt: OPEN, effectiveDate: '2027-01-04', toRoleId: 'nurse', actor: 'HR' },
+      {
+        id: 'MV-1',
+        type: 'mover',
+        person: p,
+        openedAt: OPEN,
+        effectiveDate: '2027-01-04',
+        toRoleId: 'nurse',
+        actor: 'HR',
+      },
       ctx,
     );
     expect(c.fromRoleId).toBe('ma');
     expect(c.toRoleId).toBe('nurse');
-    expect(c.actions.filter((a) => a.op === 'revoke').map((a) => a.entitlementId).sort()).toEqual(
-      ['app.chartwell.ma', 'app.m365.f3', 'hw.shared-workstation'].sort(),
-    );
+    expect(
+      c.actions
+        .filter((a) => a.op === 'revoke')
+        .map((a) => a.entitlementId)
+        .sort(),
+    ).toEqual(['app.chartwell.ma', 'app.m365.f3', 'hw.shared-workstation'].sort());
     expect(c.migration?.toDevice).toBe('hw.clinical-laptop');
-    expect(c.migration?.stages.map((s) => s.id)).toEqual(['backup', 'compat', 'agent', 'profile', 'apps', 'signoff']);
+    expect(c.migration?.stages.map((s) => s.id)).toEqual([
+      'backup',
+      'compat',
+      'agent',
+      'profile',
+      'apps',
+      'signoff',
+    ]);
   });
 
   it('skips the migration step and routes accessories to grant and remove when the device stays', () => {
     const p = person('nurse', 'durham');
     const { case: c } = openCase(
-      { id: 'MV-2', type: 'mover', person: p, openedAt: OPEN, effectiveDate: '2027-01-04', toRoleId: 'provider', actor: 'HR' },
+      {
+        id: 'MV-2',
+        type: 'mover',
+        person: p,
+        openedAt: OPEN,
+        effectiveDate: '2027-01-04',
+        toRoleId: 'provider',
+        actor: 'HR',
+      },
       ctx,
     );
     expect(c.migration).toBeUndefined();
@@ -94,7 +125,17 @@ describe('openCase', () => {
 
   it('refuses a mover without a target role', () => {
     expect(() =>
-      openCase({ id: 'x', type: 'mover', person: person('ma'), openedAt: OPEN, effectiveDate: '2027-01-04', actor: 'HR' }, ctx),
+      openCase(
+        {
+          id: 'x',
+          type: 'mover',
+          person: person('ma'),
+          openedAt: OPEN,
+          effectiveDate: '2027-01-04',
+          actor: 'HR',
+        },
+        ctx,
+      ),
     ).toThrow('needs a new role');
   });
 });
@@ -113,8 +154,12 @@ describe('step guards', () => {
     let c = joiner().case;
     c = ok(completeStep(c, 'hr-confirm', 'HR', T('2026-12-21', '11:00'), ctx));
     c = ok(completeStep(c, 'identity', 'IT', T('2026-12-22', '10:00'), ctx));
-    expect(err(completeStep(c, 'approvals', 'Mgr', T('2026-12-22', '11:00'), ctx))).toMatch(/still need an approval decision/);
-    expect(err(completeStep(c, 'app-access', 'IT', T('2026-12-22', '11:00'), ctx))).toMatch(/waiting for: Data owner approvals/);
+    expect(err(completeStep(c, 'approvals', 'Mgr', T('2026-12-22', '11:00'), ctx))).toMatch(
+      /still need an approval decision/,
+    );
+    expect(err(completeStep(c, 'app-access', 'IT', T('2026-12-22', '11:00'), ctx))).toMatch(
+      /waiting for: Data owner approvals/,
+    );
   });
 
   it('turns approvals into pending work or denials, then provisions only approved items', () => {
@@ -125,8 +170,11 @@ describe('step guards', () => {
     expect(awaiting.length).toBeGreaterThan(1);
     const [first, ...rest] = awaiting;
     c = ok(decideApproval(c, first!.id, false, 'Clinical Director', T('2026-12-22', '12:00'), ctx));
-    for (const a of rest) c = ok(decideApproval(c, a.id, true, 'Clinical Director', T('2026-12-22', '12:05'), ctx));
-    expect(err(decideApproval(c, first!.id, true, 'x', T('2026-12-22', '12:06'), ctx))).toMatch(/not waiting/);
+    for (const a of rest)
+      c = ok(decideApproval(c, a.id, true, 'Clinical Director', T('2026-12-22', '12:05'), ctx));
+    expect(err(decideApproval(c, first!.id, true, 'x', T('2026-12-22', '12:06'), ctx))).toMatch(
+      /not waiting/,
+    );
     c = ok(completeStep(c, 'approvals', 'Mgr', T('2026-12-22', '12:10'), ctx));
     c = ok(completeStep(c, 'app-access', 'IT', T('2026-12-23', '09:00'), ctx));
     const denied = c.actions.find((a) => a.id === first!.id);
@@ -141,8 +189,12 @@ describe('step guards', () => {
     c = ok(completeStep(c, 'identity', 'IT', T('2026-12-22', '10:00'), ctx));
     expect(err(raiseBlocker(c, 'device-prep', ' ', 'IT', T('2026-12-22', '11:00')))).toMatch(/Describe/);
     c = ok(raiseBlocker(c, 'device-prep', 'Laptop backordered', 'IT', T('2026-12-22', '11:00')));
-    expect(viewCase(c, T('2026-12-22', '11:00')).steps.find((s) => s.def.id === 'device-prep')?.status).toBe('blocked');
-    expect(err(completeStep(c, 'device-prep', 'IT', T('2026-12-22', '12:00'), ctx))).toBe('Blocked: Laptop backordered');
+    expect(viewCase(c, T('2026-12-22', '11:00')).steps.find((s) => s.def.id === 'device-prep')?.status).toBe(
+      'blocked',
+    );
+    expect(err(completeStep(c, 'device-prep', 'IT', T('2026-12-22', '12:00'), ctx))).toBe(
+      'Blocked: Laptop backordered',
+    );
     const cleared = clearBlocker(c, 'device-prep', 'Priya', T('2026-12-23', '09:00'));
     expect(cleared.ok && cleared.events[0]?.detail).toContain('Laptop backordered');
     c = ok(cleared);
@@ -165,7 +217,9 @@ describe('step guards', () => {
   it('never completes a finished step twice', () => {
     let c = joiner().case;
     c = ok(completeStep(c, 'hr-confirm', 'HR', T('2026-12-21', '11:00'), ctx));
-    expect(err(completeStep(c, 'hr-confirm', 'HR', T('2026-12-21', '12:00'), ctx))).toMatch(/already finished/);
+    expect(err(completeStep(c, 'hr-confirm', 'HR', T('2026-12-21', '12:00'), ctx))).toMatch(
+      /already finished/,
+    );
     expect(err(startStep(c, 'hr-confirm', 'HR', T('2026-12-21', '12:00')))).toMatch(/already finished/);
   });
 
@@ -185,7 +239,16 @@ describe('step guards', () => {
       { id: 'LV-9', type: 'leaver', person: p, openedAt: OPEN, effectiveDate: '2026-12-23', actor: 'HR' },
       ctx,
     ).case;
-    const order = ['hr-notice', 'access-cut', 'revoke-apps', 'mailbox', 'data-handover', 'device-collect', 'licence-reclaim', 'device-wipe'];
+    const order = [
+      'hr-notice',
+      'access-cut',
+      'revoke-apps',
+      'mailbox',
+      'data-handover',
+      'device-collect',
+      'licence-reclaim',
+      'device-wipe',
+    ];
     for (const s of order) c = ok(completeStep(c, s, 'IT', T('2026-12-23', '16:00'), ctx));
     expect(c.closedAt).toBeUndefined();
     const last = completeStep(c, 'final-check', 'HR', T('2026-12-24', '10:00'), ctx);
@@ -200,7 +263,15 @@ describe('step guards', () => {
 describe('device migration sub-flow', () => {
   const open = () =>
     openCase(
-      { id: 'MV-3', type: 'mover', person: person('ma', 'greenville'), openedAt: OPEN, effectiveDate: '2027-01-04', toRoleId: 'nurse', actor: 'HR' },
+      {
+        id: 'MV-3',
+        type: 'mover',
+        person: person('ma', 'greenville'),
+        openedAt: OPEN,
+        effectiveDate: '2027-01-04',
+        toRoleId: 'nurse',
+        actor: 'HR',
+      },
       ctx,
     ).case;
   const ready = () => {
@@ -215,11 +286,16 @@ describe('device migration sub-flow', () => {
 
   it('runs stages strictly in order', () => {
     let c = ready();
-    expect(err(advanceMigration(c, 'agent', 'IT', T('2026-12-22', '09:00')))).toBe('Finish "Backup confirmed" first.');
+    expect(err(advanceMigration(c, 'agent', 'IT', T('2026-12-22', '09:00')))).toBe(
+      'Finish "Backup confirmed" first.',
+    );
     c = ok(advanceMigration(c, 'backup', 'IT', T('2026-12-22', '09:00')));
     expect(err(advanceMigration(c, 'backup', 'IT', T('2026-12-22', '09:05')))).toMatch(/already done/);
     c = ok(advanceMigration(c, 'compat', 'IT', T('2026-12-22', '09:10')));
-    expect(c.migration?.stages.filter((s) => s.status === 'done').map((s) => s.id)).toEqual(['backup', 'compat']);
+    expect(c.migration?.stages.filter((s) => s.status === 'done').map((s) => s.id)).toEqual([
+      'backup',
+      'compat',
+    ]);
   });
 
   it('blocks the step on a failed stage and unblocks when the retry passes', () => {
@@ -228,7 +304,9 @@ describe('device migration sub-flow', () => {
     c = ok(failMigration(c, 'compat', 'Firmware too old', 'IT', T('2026-12-22', '09:30')));
     const step = c.steps.find((s) => s.id === 'device-migration');
     expect(step?.blocker?.reason).toBe('Compatibility checks failed: Firmware too old');
-    expect(err(advanceMigration(c, 'agent', 'IT', T('2026-12-22', '10:00')))).toMatch(/Finish "Compatibility checks"/);
+    expect(err(advanceMigration(c, 'agent', 'IT', T('2026-12-22', '10:00')))).toMatch(
+      /Finish "Compatibility checks"/,
+    );
     const retry = advanceMigration(c, 'compat', 'IT', T('2026-12-23', '10:00'));
     expect(retry.ok && retry.events.map((e) => e.action)).toEqual(['migration.stage', 'blocker.cleared']);
     c = ok(retry);
@@ -252,7 +330,10 @@ describe('device migration sub-flow', () => {
 describe('completeAction and personAfter', () => {
   it('completes single items once the step is unlocked and not blocked', () => {
     const p = person('biller', 'remote');
-    let c = openCase({ id: 'LV-2', type: 'leaver', person: p, openedAt: OPEN, effectiveDate: '2026-12-23', actor: 'HR' }, ctx).case;
+    let c = openCase(
+      { id: 'LV-2', type: 'leaver', person: p, openedAt: OPEN, effectiveDate: '2026-12-23', actor: 'HR' },
+      ctx,
+    ).case;
     const clearing = c.actions.find((a) => a.entitlementId === 'app.clearinghouse')!;
     expect(err(completeAction(c, clearing.id, 'IT', T('2026-12-21', '10:00'), ctx))).toMatch(/waiting for/);
     c = ok(completeStep(c, 'hr-notice', 'HR', T('2026-12-21', '10:00'), ctx));
@@ -268,7 +349,15 @@ describe('completeAction and personAfter', () => {
   it('moves a mover to the new role once new access is granted', () => {
     const p = person('nurse', 'durham');
     let c = openCase(
-      { id: 'MV-4', type: 'mover', person: p, openedAt: OPEN, effectiveDate: '2027-01-04', toRoleId: 'provider', actor: 'HR' },
+      {
+        id: 'MV-4',
+        type: 'mover',
+        person: p,
+        openedAt: OPEN,
+        effectiveDate: '2027-01-04',
+        toRoleId: 'provider',
+        actor: 'HR',
+      },
       ctx,
     ).case;
     expect(personAfter(p, c).roleId).toBe('nurse');
@@ -287,9 +376,15 @@ describe('completeAction and personAfter', () => {
 
   it('activates a joiner on the day-one checklist', () => {
     const p = person('ma', 'boone', { status: 'pre-start', grants: [] });
-    const c = openCase({ id: 'JN-2', type: 'joiner', person: p, openedAt: OPEN, effectiveDate: '2027-01-04', actor: 'HR' }, ctx).case;
+    const c = openCase(
+      { id: 'JN-2', type: 'joiner', person: p, openedAt: OPEN, effectiveDate: '2027-01-04', actor: 'HR' },
+      ctx,
+    ).case;
     expect(personAfter(p, c).status).toBe('pre-start');
-    const done: Case = { ...c, steps: c.steps.map((s) => (s.id === 'day-one' ? { ...s, status: 'done' } : s)) };
+    const done: Case = {
+      ...c,
+      steps: c.steps.map((s) => (s.id === 'day-one' ? { ...s, status: 'done' } : s)),
+    };
     expect(personAfter(p, done).status).toBe('active');
   });
 });
@@ -298,7 +393,15 @@ describe('viewCase SLA roll-up', () => {
   it('flags an involuntary leaver whose access is still on after one hour', () => {
     const p = person('ma', 'chattanooga');
     let c = openCase(
-      { id: 'LV-3', type: 'leaver', person: p, openedAt: T('2026-12-30', '09:00'), effectiveDate: '2026-12-30', termination: 'involuntary', actor: 'HR' },
+      {
+        id: 'LV-3',
+        type: 'leaver',
+        person: p,
+        openedAt: T('2026-12-30', '09:00'),
+        effectiveDate: '2026-12-30',
+        termination: 'involuntary',
+        actor: 'HR',
+      },
       ctx,
     ).case;
     c = ok(completeStep(c, 'hr-notice', 'HR', T('2026-12-30', '09:12'), ctx));
@@ -312,7 +415,14 @@ describe('viewCase SLA roll-up', () => {
   it('gives a voluntary leaver until 17:00 on the last day', () => {
     const p = person('ma', 'chattanooga');
     let c = openCase(
-      { id: 'LV-4', type: 'leaver', person: p, openedAt: T('2026-12-21', '09:00'), effectiveDate: '2026-12-30', actor: 'HR' },
+      {
+        id: 'LV-4',
+        type: 'leaver',
+        person: p,
+        openedAt: T('2026-12-21', '09:00'),
+        effectiveDate: '2026-12-30',
+        actor: 'HR',
+      },
       ctx,
     ).case;
     c = ok(completeStep(c, 'hr-notice', 'HR', T('2026-12-21', '10:00'), ctx));

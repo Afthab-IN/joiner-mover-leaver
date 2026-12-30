@@ -29,6 +29,7 @@ export const JOINER: WorkflowDef = {
     },
     {
       id: 'approvals',
+      lane: -1,
       title: 'Data owner approvals',
       owner: 'Manager',
       dependsOn: ['hr-confirm'],
@@ -55,6 +56,7 @@ export const JOINER: WorkflowDef = {
     },
     {
       id: 'app-access',
+      lane: -1,
       title: 'Provision role access',
       owner: 'IT',
       dependsOn: ['identity', 'approvals'],
@@ -63,6 +65,7 @@ export const JOINER: WorkflowDef = {
     },
     {
       id: 'device-prep',
+      lane: 1,
       title: 'Device prep',
       owner: 'IT',
       dependsOn: ['identity'],
@@ -72,6 +75,7 @@ export const JOINER: WorkflowDef = {
     },
     {
       id: 'training',
+      lane: -2,
       title: 'Assign training',
       owner: 'HR',
       dependsOn: ['hr-confirm'],
@@ -80,6 +84,7 @@ export const JOINER: WorkflowDef = {
     },
     {
       id: 'welcome-kit',
+      lane: 2,
       title: 'Welcome kit',
       owner: 'Manager',
       dependsOn: ['hr-confirm'],
@@ -148,6 +153,7 @@ export const MOVER: WorkflowDef = {
     },
     {
       id: 'remove',
+      lane: 1,
       title: 'Remove old access',
       owner: 'IT',
       dependsOn: ['diff-review'],
@@ -156,6 +162,7 @@ export const MOVER: WorkflowDef = {
     },
     {
       id: 'device-migration',
+      lane: -1,
       title: 'Device migration',
       owner: 'IT',
       dependsOn: ['diff-review'],
@@ -165,6 +172,7 @@ export const MOVER: WorkflowDef = {
     },
     {
       id: 'training',
+      lane: 2,
       title: 'Role training',
       owner: 'HR',
       dependsOn: ['hr-confirm'],
@@ -204,7 +212,12 @@ export const LEAVER: WorkflowDef = {
       sla: effective(9, 'calendar'),
       slaInvoluntary: opened(1, 'calendar'),
       description: 'Sign-in disabled at the end of the last day (within one hour for involuntary exits).',
-      checklist: ['Sign-in disabled', 'Sessions and tokens revoked', 'MFA methods removed', 'VPN key revoked'],
+      checklist: [
+        'Sign-in disabled',
+        'Sessions and tokens revoked',
+        'MFA methods removed',
+        'VPN key revoked',
+      ],
     },
     {
       id: 'revoke-apps',
@@ -217,6 +230,7 @@ export const LEAVER: WorkflowDef = {
     },
     {
       id: 'mailbox',
+      lane: -1,
       title: 'Mailbox delegation',
       owner: 'IT',
       dependsOn: ['access-cut'],
@@ -226,6 +240,7 @@ export const LEAVER: WorkflowDef = {
     },
     {
       id: 'data-handover',
+      lane: 1,
       title: 'Data handover',
       owner: 'Manager',
       dependsOn: ['access-cut'],
@@ -235,6 +250,7 @@ export const LEAVER: WorkflowDef = {
     },
     {
       id: 'device-collect',
+      lane: 2,
       title: 'Device collection',
       owner: 'Manager',
       dependsOn: ['hr-notice'],
@@ -251,6 +267,7 @@ export const LEAVER: WorkflowDef = {
     },
     {
       id: 'device-wipe',
+      lane: 1,
       title: 'Wipe and re-image',
       owner: 'IT',
       dependsOn: ['device-collect', 'data-handover'],

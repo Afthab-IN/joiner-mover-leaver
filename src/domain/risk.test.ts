@@ -12,7 +12,15 @@ const ok = (r: Result): Case => {
 
 const leaver = (termination: 'voluntary' | 'involuntary', role = 'biller', last = '2026-12-30') => {
   let c = openCase(
-    { id: `LV-${termination}`, type: 'leaver', person: person(role, 'remote'), openedAt: T(last, '09:00'), effectiveDate: last, termination, actor: 'HR' },
+    {
+      id: `LV-${termination}`,
+      type: 'leaver',
+      person: person(role, 'remote'),
+      openedAt: T(last, '09:00'),
+      effectiveDate: last,
+      termination,
+      actor: 'HR',
+    },
     ctx,
   ).case;
   c = ok(completeStep(c, 'hr-notice', 'HR', T(last, '09:10'), ctx));
@@ -39,7 +47,9 @@ describe('leaverExposure', () => {
     c = ok(completeStep(c, 'access-cut', 'IT', T('2026-12-28', '16:30'), ctx));
     const now = T('2026-12-30', '10:00');
     expect(leaverExposure([c], now, CATALOG)[0]?.severity).toBe('high');
-    for (const a of c.actions.filter((x) => x.stepId === 'revoke-apps' && CATALOG.get(x.entitlementId)?.sensitivity === 'restricted')) {
+    for (const a of c.actions.filter(
+      (x) => x.stepId === 'revoke-apps' && CATALOG.get(x.entitlementId)?.sensitivity === 'restricted',
+    )) {
       c = ok(completeAction(c, a.id, 'IT', T('2026-12-30', '09:00'), ctx));
     }
     const [e] = leaverExposure([c], now, CATALOG);
@@ -65,7 +75,15 @@ describe('leaverExposure', () => {
 describe('privilegeCreep', () => {
   const mover = () => {
     let c = openCase(
-      { id: 'MV-c', type: 'mover', person: person('nurse', 'roanoke'), openedAt: T('2026-12-14', '09:00'), effectiveDate: '2026-12-21', toRoleId: 'manager', actor: 'HR' },
+      {
+        id: 'MV-c',
+        type: 'mover',
+        person: person('nurse', 'roanoke'),
+        openedAt: T('2026-12-14', '09:00'),
+        effectiveDate: '2026-12-21',
+        toRoleId: 'manager',
+        actor: 'HR',
+      },
       ctx,
     ).case;
     c = ok(completeStep(c, 'hr-confirm', 'HR', T('2026-12-14', '10:00'), ctx));
@@ -101,7 +119,14 @@ describe('lineHealth', () => {
 
   it('reports minor delays for a blocker and severe delays for a breach', () => {
     let c = openCase(
-      { id: 'JN-h', type: 'joiner', person: person('nurse', 'boone', { grants: [] }), openedAt: T('2026-12-21', '09:00'), effectiveDate: '2027-01-11', actor: 'HR' },
+      {
+        id: 'JN-h',
+        type: 'joiner',
+        person: person('nurse', 'boone', { grants: [] }),
+        openedAt: T('2026-12-21', '09:00'),
+        effectiveDate: '2027-01-11',
+        actor: 'HR',
+      },
       ctx,
     ).case;
     c = ok(completeStep(c, 'hr-confirm', 'HR', T('2026-12-21', '10:00'), ctx));

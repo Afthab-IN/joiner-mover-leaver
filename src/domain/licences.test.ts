@@ -10,7 +10,12 @@ const ok = (r: Result): Case => {
   return r.case;
 };
 
-const lic = (id: string, seats: number, monthlyCost: number, billing: Licence['billing'] = 'monthly'): Licence => ({
+const lic = (
+  id: string,
+  seats: number,
+  monthlyCost: number,
+  billing: Licence['billing'] = 'monthly',
+): Licence => ({
   id,
   name: id,
   vendor: 'Test',
@@ -21,7 +26,17 @@ const lic = (id: string, seats: number, monthlyCost: number, billing: Licence['b
 });
 
 function leaverDone(p: Person, last: string): Case {
-  let c = openCase({ id: `LV-${p.id}`, type: 'leaver', person: p, openedAt: T('2026-12-01', '09:00'), effectiveDate: last, actor: 'HR' }, ctx).case;
+  let c = openCase(
+    {
+      id: `LV-${p.id}`,
+      type: 'leaver',
+      person: p,
+      openedAt: T('2026-12-01', '09:00'),
+      effectiveDate: last,
+      actor: 'HR',
+    },
+    ctx,
+  ).case;
   for (const s of ['hr-notice', 'access-cut', 'revoke-apps', 'mailbox', 'licence-reclaim']) {
     c = ok(completeStep(c, s, 'IT', T(last, '16:00'), ctx));
   }
@@ -45,21 +60,43 @@ describe('freedSeats', () => {
   it('frees every licensed seat a finished leaver held, dated by the last revoke', () => {
     const p = person('biller', 'remote');
     const c = leaverDone(p, '2026-12-18');
-    const freed = freedSeats(c, CATALOG).map((f) => f.licenceId).sort();
-    expect(freed).toEqual(['lic.chartwell', 'lic.ledgerline', 'lic.lockbox', 'lic.m365-e3', 'lic.relay'].sort());
+    const freed = freedSeats(c, CATALOG)
+      .map((f) => f.licenceId)
+      .sort();
+    expect(freed).toEqual(
+      ['lic.chartwell', 'lic.ledgerline', 'lic.lockbox', 'lic.m365-e3', 'lic.relay'].sort(),
+    );
     expect(freedSeats(c, CATALOG).every((f) => f.at === T('2026-12-18', '16:00'))).toBe(true);
   });
 
   it('frees nothing until the revokes are done', () => {
     const p = person('biller', 'remote');
-    const c = openCase({ id: 'LV-x', type: 'leaver', person: p, openedAt: T('2026-12-01', '09:00'), effectiveDate: '2026-12-18', actor: 'HR' }, ctx).case;
+    const c = openCase(
+      {
+        id: 'LV-x',
+        type: 'leaver',
+        person: p,
+        openedAt: T('2026-12-01', '09:00'),
+        effectiveDate: '2026-12-18',
+        actor: 'HR',
+      },
+      ctx,
+    ).case;
     expect(freedSeats(c, CATALOG)).toEqual([]);
   });
 
   it('keeps the EHR seat on a level change (MA to nurse), even while the new level is pending', () => {
     const p = person('ma', 'greenville');
     let c = openCase(
-      { id: 'MV-x', type: 'mover', person: p, openedAt: T('2026-12-01', '09:00'), effectiveDate: '2026-12-14', toRoleId: 'nurse', actor: 'HR' },
+      {
+        id: 'MV-x',
+        type: 'mover',
+        person: p,
+        openedAt: T('2026-12-01', '09:00'),
+        effectiveDate: '2026-12-14',
+        toRoleId: 'nurse',
+        actor: 'HR',
+      },
       ctx,
     ).case;
     c = ok(completeStep(c, 'hr-confirm', 'HR', T('2026-12-01', '10:00'), ctx));
@@ -74,13 +111,25 @@ describe('freedSeats', () => {
   it('frees a seat a mover no longer needs at all', () => {
     const p = person('front-desk', 'charlotte');
     let c = openCase(
-      { id: 'MV-z', type: 'mover', person: p, openedAt: T('2026-12-01', '09:00'), effectiveDate: '2026-12-14', toRoleId: 'care-coordinator', actor: 'HR' },
+      {
+        id: 'MV-z',
+        type: 'mover',
+        person: p,
+        openedAt: T('2026-12-01', '09:00'),
+        effectiveDate: '2026-12-14',
+        toRoleId: 'care-coordinator',
+        actor: 'HR',
+      },
       ctx,
     ).case;
     c = ok(completeStep(c, 'hr-confirm', 'HR', T('2026-12-01', '10:00'), ctx));
     c = ok(completeStep(c, 'diff-review', 'IT', T('2026-12-01', '11:00'), ctx));
     c = ok(completeStep(c, 'remove', 'IT', T('2026-12-15', '10:00'), ctx));
-    expect(freedSeats(c, CATALOG).map((f) => f.licenceId).sort()).toEqual(['lic.ledgerline', 'lic.m365-f3']);
+    expect(
+      freedSeats(c, CATALOG)
+        .map((f) => f.licenceId)
+        .sort(),
+    ).toEqual(['lic.ledgerline', 'lic.m365-f3']);
   });
 });
 
@@ -89,7 +138,17 @@ describe('leaks', () => {
 
   it('charges whole days after 17:00 on the last day for seats still held', () => {
     const p = person('biller', 'remote');
-    const c = openCase({ id: 'LV-l', type: 'leaver', person: p, openedAt: T('2026-12-01', '09:00'), effectiveDate: '2026-12-21', actor: 'HR' }, ctx).case;
+    const c = openCase(
+      {
+        id: 'LV-l',
+        type: 'leaver',
+        person: p,
+        openedAt: T('2026-12-01', '09:00'),
+        effectiveDate: '2026-12-21',
+        actor: 'HR',
+      },
+      ctx,
+    ).case;
     const now = T('2026-12-24', '18:00');
     const found = leaks([c], licences, CATALOG, now);
     expect(found.map((l) => l.licenceId).sort()).toEqual(['lic.ledgerline', 'lic.m365-e3']);
@@ -100,7 +159,17 @@ describe('leaks', () => {
 
   it('does not count anything before the end of the last day', () => {
     const p = person('biller', 'remote');
-    const c = openCase({ id: 'LV-l', type: 'leaver', person: p, openedAt: T('2026-12-01', '09:00'), effectiveDate: '2026-12-21', actor: 'HR' }, ctx).case;
+    const c = openCase(
+      {
+        id: 'LV-l',
+        type: 'leaver',
+        person: p,
+        openedAt: T('2026-12-01', '09:00'),
+        effectiveDate: '2026-12-21',
+        actor: 'HR',
+      },
+      ctx,
+    ).case;
     expect(leaks([c], licences, CATALOG, T('2026-12-21', '16:59'))).toEqual([]);
     expect(leaks([c], licences, CATALOG, T('2026-12-21', '17:30'))[0]?.cost).toBe(0);
   });
@@ -112,7 +181,15 @@ describe('leaks', () => {
 
   it('ignores joiners and movers', () => {
     const c = openCase(
-      { id: 'MV-y', type: 'mover', person: person('biller', 'remote'), openedAt: T('2026-12-01', '09:00'), effectiveDate: '2026-12-02', toRoleId: 'finance-analyst', actor: 'HR' },
+      {
+        id: 'MV-y',
+        type: 'mover',
+        person: person('biller', 'remote'),
+        openedAt: T('2026-12-01', '09:00'),
+        effectiveDate: '2026-12-02',
+        toRoleId: 'finance-analyst',
+        actor: 'HR',
+      },
       ctx,
     ).case;
     expect(leaks([c], licences, CATALOG, T('2026-12-30', '10:00'))).toEqual([]);
@@ -131,7 +208,14 @@ describe('reclaimReport', () => {
     const stay2 = { ...person('front-desk', 'boone'), id: 'p-2' };
     const joinerP = { ...person('biller', 'remote', { status: 'pre-start', grants: [] }), id: 'p-j' };
     const joiner = openCase(
-      { id: 'JN-z', type: 'joiner', person: joinerP, openedAt: T('2026-12-20', '09:00'), effectiveDate: '2027-01-04', actor: 'HR' },
+      {
+        id: 'JN-z',
+        type: 'joiner',
+        person: joinerP,
+        openedAt: T('2026-12-20', '09:00'),
+        effectiveDate: '2027-01-04',
+        actor: 'HR',
+      },
       ctx,
     ).case;
     const people = [personAfter(leaverP, leaver), stay1, stay2, joinerP];
@@ -160,7 +244,14 @@ describe('reclaimReport', () => {
       const jp = { ...person('biller', 'remote', { status: 'pre-start', grants: [] }), id: `p-j${i}` };
       people.push(jp);
       return openCase(
-        { id: `JN-${i}`, type: 'joiner', person: jp, openedAt: T('2026-12-20', '09:00'), effectiveDate: '2027-01-04', actor: 'HR' },
+        {
+          id: `JN-${i}`,
+          type: 'joiner',
+          person: jp,
+          openedAt: T('2026-12-20', '09:00'),
+          effectiveDate: '2027-01-04',
+          actor: 'HR',
+        },
         ctx,
       ).case;
     });

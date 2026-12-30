@@ -45,7 +45,8 @@ export function validateIntake(
     }
     if (!roles.has(f.roleId)) e.roleId = 'Choose a role.';
     if (!f.site) e.site = 'Choose a site.';
-    if (!e.effectiveDate && f.effectiveDate === today) e.effectiveDate = 'A start date today leaves no time to provision access.';
+    if (!e.effectiveDate && f.effectiveDate === today)
+      e.effectiveDate = 'A start date today leaves no time to provision access.';
     return e;
   }
 
